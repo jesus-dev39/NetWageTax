@@ -22,7 +22,7 @@ const FILING_STATUSES: RadioOption<FilingStatus>[] = [
   { value: 'single', label: 'Single' },
   { value: 'hoh', label: 'Head of household' },
   { value: 'mfj', label: 'Married filing jointly' },
-  { value: 'mfs', label: 'Married filing separately', hint: 'Can’t claim either deduction: married couples must file jointly.', disabled: true },
+  { value: 'mfs', label: 'Married filing separately', hint: 'Married couples must file jointly to claim either deduction; married filing separately can’t claim them.', disabled: true },
 ];
 
 const INELIGIBLE_COPY: Record<IneligibilityReason, string> = {
@@ -154,7 +154,7 @@ export default function TaxCalculatorApp() {
       key: 'filing',
       label: 'Eligible filing status',
       status: isMfs ? 'fail' : 'pass',
-      detail: isMfs ? 'Married couples must file jointly to claim either deduction.' : `${FILING_STATUSES.find((f) => f.value === filingStatus)!.label} can claim both deductions.`,
+      detail: isMfs ? 'Married couples must file jointly to claim either deduction; married filing separately can’t claim them.' : `${FILING_STATUSES.find((f) => f.value === filingStatus)!.label} can claim both deductions.`,
     },
     {
       key: 'treasury',

@@ -65,6 +65,7 @@ export const TIPS_OVERTIME_GUIDE_PATH = '/guides/which-states-tax-tips-and-overt
 const C1004 = '2026-10-04';
 const C1008 = '2026-10-08';
 const C1029 = '2026-10-29';
+const C1116 = '2026-11-16';
 
 export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
   AL: {
@@ -83,8 +84,8 @@ export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
   AK: {
     treatment: 'no-wage-tax',
     detail: 'Alaska has no individual income tax.',
-    sources: [{ label: 'Alaska Tax Facts', url: 'https://www.commerce.alaska.gov/web/dcra/officeofthestateassessor/alaskataxfacts.aspx' }],
-    checked: C1004,
+    sources: [{ label: 'Alaska Department of Revenue, Tax Division: annual report (history of Alaska taxes)', url: 'https://www.tax.alaska.gov/programs/programs/reports/AnnualReport.aspx?Year=2025', date: 'Fiscal year 2025' }],
+    checked: C1116,
   },
   AZ: {
     treatment: 'follows',
@@ -110,9 +111,11 @@ export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
     detail:
       'California law has no deduction for qualified tips or overtime. AB 1550 (2026), which would have adopted both, didn’t pass.',
     sources: [
+      { label: 'Franchise Tax Board: analysis of AB 1550 as amended (PDF)', url: 'https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1550-031626.pdf', date: 'March 16, 2026' },
+      { label: 'Assembly Committee on Revenue and Taxation: AB 1550 analysis (PDF)', url: 'https://arev.assembly.ca.gov/media/986', date: 'April 6, 2026 hearing' },
       { label: 'Franchise Tax Board: analysis of AB 1550 (PDF)', url: 'https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1550-010726.pdf', date: 'January 7, 2026' },
     ],
-    checked: C1008,
+    checked: C1116,
   },
   CO: {
     treatment: 'tips-only',
@@ -480,8 +483,8 @@ export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
   WY: {
     treatment: 'no-wage-tax',
     detail: 'Wyoming has no personal income tax.',
-    sources: [{ label: 'Wyoming Secretary of State FAQ', url: 'https://sos.wyo.gov/faqs.aspx?root=BUS' }],
-    checked: C1004,
+    sources: [{ label: 'Wyoming Department of Revenue: Excise Tax Division', url: 'https://revenue.wyo.gov/excise-tax-division' }],
+    checked: C1116,
   },
 };
 

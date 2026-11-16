@@ -85,7 +85,8 @@ export const CHECK_TAGS: Record<CheckStatus, { text: string; className: string }
 
 export function QualificationChecklist({ title, items }: { title: string; items: CheckItem[] }) {
   const met = items.filter((i) => i.status === 'pass').length;
-  const applicable = items.filter((i) => i.status !== 'na').length;
+  const notNeeded = items.filter((i) => i.status === 'na').length;
+  const applicable = items.length - notNeeded;
   return (
     <section aria-labelledby="checklist-heading" className="border-t border-line pt-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -93,7 +94,7 @@ export function QualificationChecklist({ title, items }: { title: string; items:
           {title}
         </h3>
         <span className="num text-[15px] text-ink-2">
-          {met} of {applicable} met
+          {met} of {applicable} met{notNeeded > 0 && ` · ${notNeeded} not needed`}
         </span>
       </div>
       <ul className="mt-3">

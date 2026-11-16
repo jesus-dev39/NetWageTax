@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import { CONTACT_EMAIL } from '../lib/site';
-import { STATES } from '../lib/state-tax-data';
+import { SITE_TOOLS } from '../lib/site-tools';
 ---
 
 <BaseLayout
@@ -30,22 +30,13 @@ import { STATES } from '../lib/state-tax-data';
 
     <h2 id="tools">Our tools</h2>
     <ul>
-      <li>
-        <a href="/tools/paycheck-calculator/">Paycheck calculator</a>: take-home pay per paycheck for hourly or
-        salaried work, after federal income tax, Social Security, Medicare, and state income tax.
-      </li>
-      <li>
-        <a href="/tools/obbba-tax-calculator/">Tips and overtime calculator</a>: the 2026 federal deductions for
-        qualified tips and overtime under the One Big Beautiful Bill Act, and what they save you in federal income tax.
-      </li>
-      <li>
-        <a href="/state-taxes/">State income tax pages</a>: {STATES.length} pages, one for every state and the
-        District of Columbia, with its rates and a worked example.
-      </li>
-      <li>
-        <a href="/guides/w2-box-12-guide/">W-2 Box 12 guide</a>: what each Box 12 code means, including the new
-        codes TA, TP, and TT, and which ones change your tax return.
-      </li>
+      {
+        SITE_TOOLS.map(({ href, label, about }) => (
+          <li>
+            <a href={href}>{label}</a>: {about}
+          </li>
+        ))
+      }
     </ul>
 
     <h2 id="principles">What we stand for</h2>

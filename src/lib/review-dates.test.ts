@@ -47,7 +47,7 @@ describe('review dates in the data', () => {
   it('takes the tips guide range from the rows', () => {
     const dates = Object.values(TIPS_OVERTIME_RULES).map((r) => r.checked).sort();
     expect([TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED]).toEqual([dates[0], dates.at(-1)]);
-    expect(formatDateRange(TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED)).toBe('October 4–29, 2026');
+    expect(formatDateRange(TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED)).toBe('October 4 – November 16, 2026');
   });
 
   it('formats date ranges', () => {
@@ -105,8 +105,8 @@ describe('rendered pages', () => {
 
   it('shows the checked range on the tips and overtime guide', async () => {
     const t = await render(TipsGuide, '/guides/which-states-tax-tips-and-overtime/');
-    expect(t).toContain('By NetWageTax. Rows checked October 4–29, 2026.');
-    expect(t).toContain('Rows checked October 4–29, 2026.');
+    expect(t).toContain('By NetWageTax. Rows checked October 4 – November 16, 2026.');
+    expect(t).toContain('Rows checked October 4 – November 16, 2026.');
     expect(t).not.toContain('Rules last checked');
   });
 });

@@ -89,7 +89,7 @@ describe('senior deduction worksheet', () => {
 
   it('explains a $0 deduction: married filing separately, nobody 65, or fully phased out', () => {
     expect(senior('mfs', 60_000, true).zeroReason).toBe(
-      'Married filing separately can’t claim the senior deduction: married couples must file jointly.',
+      'Married couples must file jointly to claim the deduction; married filing separately can’t claim it.',
     );
     expect(senior('single', 60_000, false).zeroReason).toBe('You need to be born before January 2, 1962 to qualify for 2026.');
     expect(senior('mfj', 60_000, false, false).zeroReason).toBe('Neither of you was born before January 2, 1962, so neither qualifies for 2026.');
