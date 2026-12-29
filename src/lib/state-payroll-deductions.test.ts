@@ -94,7 +94,7 @@ describe('in the paycheck calculator', () => {
     expect(ca.statePayroll?.total).toBeCloseTo(845, 2);
     expect(ca.federalTax).toBe(noState.federalTax);
     expect(ca.taxableIncome).toBe(noState.taxableIncome);
-    expect(ca.stateTax).toBeCloseTo(1_974.57, 2); // the same California income tax as before
+    expect(ca.stateTax).toBeCloseTo(1_873.08, 2); // the same California income tax as before
     expect(ca.netAnnual).toBeCloseTo(noState.netAnnual - ca.stateTax - 845, 2);
     expect(ca.netPerPeriod).toBeCloseTo((noState.netAnnual - ca.stateTax - 845) / 26, 2);
   });

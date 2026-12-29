@@ -9,14 +9,14 @@ import { calculateStateIncomeTax, estimateStateTax, singleRatesWarning, stateTax
 type Case = [StateCode, FilingStatus, number, number];
 
 const CASES: Case[] = [
-  // California, Schedule Y: $11,412 deduction, 2 × $153 credits.
-  ['CA', 'mfj', 65_000, 565.38], //     $53,588:  $828.98 + 4% × ($53,588 − $52,528) = $871.38 − $306
-  ['CA', 'mfj', 120_000, 3_279.06], // $108,588: $2,044.02 + 6% × ($108,588 − $82,904) = $3,585.06 − $306
-  ['CA', 'mfj', 250_000, 14_759.96], // $238,588: $6,403.94 + 9.3% × ($238,588 − $145,448) = $15,065.96 − $306
-  // California, Schedule Z: $11,412 deduction, 1 × $153 credit.
-  ['CA', 'hoh', 65_000, 718.19], //     $53,588:  $828.87 + 4% × ($53,588 − $52,530) = $871.19 − $153
-  ['CA', 'hoh', 120_000, 4_356.06], // $108,588: $3,616.45 + 9.3% × ($108,588 − $98,990) = $4,509.06 − $153
-  ['CA', 'hoh', 250_000, 16_446.06], // $238,588: $3,616.45 + 9.3% × ($238,588 − $98,990) = $16,599.06 − $153
+  // California 2026, Schedule Y: $11,800 deduction, 2 × $158 credits.
+  ['CA', 'mfj', 65_000, 518.88], //     $53,200:  $229.12 + 2% × ($53,200 − $22,912) = $834.88 − $316
+  ['CA', 'mfj', 120_000, 3_146.16], // $108,200: $2,113.48 + 6% × ($108,200 − $85,722) = $3,462.16 − $316
+  ['CA', 'mfj', 250_000, 14_471.72], // $238,200: $6,621.76 + 9.3% × ($238,200 − $150,394) = $14,787.72 − $316
+  // California 2026, Schedule Z: $11,800 deduction, 1 × $158 credit.
+  ['CA', 'hoh', 65_000, 676.73], //     $53,200:  $229.27 + 2% × ($53,200 − $22,927) = $834.73 − $158
+  ['CA', 'hoh', 120_000, 4_124.94], // $108,200: $3,739.45 + 9.3% × ($108,200 − $102,356) = $4,282.94 − $158
+  ['CA', 'hoh', 250_000, 16_214.94], // $238,200: $3,739.45 + 9.3% × ($238,200 − $102,356) = $16,372.94 − $158
   // New York, Tax Law 601(a), $16,050 deduction. The statute's base amounts are rounded to the dollar; the bracket
   // sum below is $0.10–$0.20 higher (see the last test).
   ['NY', 'mfj', 65_000, 2_310.8], //    $48,950:  $1,174.10 + 5.4% × ($48,950 − $27,900)
@@ -47,27 +47,27 @@ describe('joint and head of household state tax, worked out by hand', () => {
     expect(calculateStateIncomeTax(income, code, status)).toBeCloseTo(expected, 2);
   });
 
-  it('matches the external review’s case: California, married filing jointly, $120,000 is about $3,280', () => {
-    expect(Math.round(calculateStateIncomeTax(120_000, 'CA', 'mfj'))).toBe(3_279);
+  it('California, married filing jointly, $120,000 rounds to $3,146 with the 2026 figures', () => {
+    expect(Math.round(calculateStateIncomeTax(120_000, 'CA', 'mfj'))).toBe(3_146);
   });
 });
 
 describe('details of each state’s rules', () => {
   it('California: deduction, credits, and their phase-out by status', () => {
     const mfj = stateTaxBreakdown(120_000, 'CA', 'mfj')!;
-    expect([mfj.deduction, mfj.personalCredits, mfj.usedSingleBrackets]).toEqual([11_412, 306, false]);
-    expect(stateTaxBreakdown(120_000, 'CA', 'hoh')!.personalCredits).toBe(153);
-    // Joint: $12 less for each $2,500 or part above $504,411 → gone at $600,000 (39 steps).
-    expect(stateTaxBreakdown(510_000, 'CA', 'mfj')!.personalCredits).toBe(306 - 3 * 12);
+    expect([mfj.deduction, mfj.personalCredits, mfj.usedSingleBrackets]).toEqual([11_800, 316, false]);
+    expect(stateTaxBreakdown(120_000, 'CA', 'hoh')!.personalCredits).toBe(158);
+    // Joint: $12 less for each $2,500 or part above $504,411 (2025 threshold) → gone at $600,000.
+    expect(stateTaxBreakdown(510_000, 'CA', 'mfj')!.personalCredits).toBe(316 - 3 * 12);
     expect(stateTaxBreakdown(600_000, 'CA', 'mfj')!.personalCredits).toBe(0);
-    // Head of household: $6 less per step above $378,310 → $400,000 is 9 steps, $153 − $54 = $99.
-    expect(stateTaxBreakdown(400_000, 'CA', 'hoh')!.personalCredits).toBe(99);
-    expect(calculateStateIncomeTax(400_000, 'CA', 'hoh')).toBeCloseTo(3_616.45 + 0.093 * (388_588 - 98_990) - 99, 2);
+    // Head of household: $6 less per step above $378,310 → $400,000 is 9 steps, $158 − $54 = $104.
+    expect(stateTaxBreakdown(400_000, 'CA', 'hoh')!.personalCredits).toBe(104);
+    expect(calculateStateIncomeTax(400_000, 'CA', 'hoh')).toBeCloseTo(3_739.45 + 0.093 * (388_200 - 102_356) - 104, 2);
   });
 
   it('California: the 1% surcharge above $1,000,000 applies to every filing status', () => {
     for (const status of ['single', 'mfj', 'hoh'] as FilingStatus[]) {
-      const r = stateTaxBreakdown(1_211_412, 'CA', status)!;
+      const r = stateTaxBreakdown(1_211_800, 'CA', status)!;
       const surcharge = r.surcharges.find((s) => s.label === 'Behavioral Health Services Tax');
       expect(surcharge?.tax).toBeCloseTo(0.01 * (r.taxableIncome - 1_000_000), 2);
     }
@@ -94,8 +94,8 @@ describe('details of each state’s rules', () => {
     expect(calculateStateIncomeTax(65_000, 'NY', 'hoh') - (879 + 0.054 * (53_800 - 20_900))).toBeCloseTo(0.975, 2);
   });
 
-  it('keeps the single figures unchanged', () => {
-    expect(calculateStateIncomeTax(65_000, 'CA')).toBeCloseTo(1_974.57, 2);
+  it('keeps the single figures', () => {
+    expect(calculateStateIncomeTax(65_000, 'CA')).toBeCloseTo(1_873.08, 2);
     expect(stateTaxBreakdown(65_000, 'SC')!.deduction).toBe(8_190);
   });
 });
@@ -131,7 +131,7 @@ describe('how the calculators describe the state tax', async () => {
       frequency: 'biweekly' as const, filingStatus: 'mfj' as const, stateCode: 'CA' as const,
     };
     const row = buildPaycheckRows(input, calculatePaycheck(input)).find((r) => r.label === 'State income tax (CA)')!;
-    expect(row.annual).toBeCloseTo(3_279.06, 2);
+    expect(row.annual).toBeCloseTo(3_146.16, 2);
     expect(row.detail).toContain('brackets for your filing status');
     expect(row.warning).toBeUndefined();
   });

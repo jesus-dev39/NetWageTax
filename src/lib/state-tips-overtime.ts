@@ -66,6 +66,7 @@ const C1004 = '2026-10-04';
 const C1008 = '2026-10-08';
 const C1029 = '2026-10-29';
 const C1116 = '2026-11-16';
+const C1229 = '2026-12-29';
 
 export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
   AL: {
@@ -109,13 +110,15 @@ export const TIPS_OVERTIME_RULES: Record<StateCode, TipsOvertimeRule> = {
   CA: {
     treatment: 'does-not-follow',
     detail:
-      'California law has no deduction for qualified tips or overtime. AB 1550 (2026), which would have adopted both, didn’t pass.',
+      'California law has no deduction for qualified tips or overtime. AB 1550 (2026), which would have adopted both, was held in the Assembly Revenue and Taxation Committee, according to the FTB’s analysis of SB 984 (a tips-only bill).',
     sources: [
+      { label: 'Franchise Tax Board: Summary of Federal Income Tax Changes (OBBBA: no conformity to the tips and overtime deductions)', url: 'https://www.ftb.ca.gov/about-ftb/data-reports-plans/Summary-of-Federal-Income-Tax-Changes/index.html', date: '2026' },
+      { label: 'Franchise Tax Board: analysis of SB 984 as amended, legislative history (PDF)', url: 'https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/SB984-042926.pdf', date: 'April 29, 2026' },
       { label: 'Franchise Tax Board: analysis of AB 1550 as amended (PDF)', url: 'https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1550-031626.pdf', date: 'March 16, 2026' },
       { label: 'Assembly Committee on Revenue and Taxation: AB 1550 analysis (PDF)', url: 'https://arev.assembly.ca.gov/media/986', date: 'April 6, 2026 hearing' },
       { label: 'Franchise Tax Board: analysis of AB 1550 (PDF)', url: 'https://www.ftb.ca.gov/tax-pros/law/legislation/2025-2026/AB1550-010726.pdf', date: 'January 7, 2026' },
     ],
-    checked: C1116,
+    checked: C1229,
   },
   CO: {
     treatment: 'tips-only',

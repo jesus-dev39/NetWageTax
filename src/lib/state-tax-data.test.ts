@@ -60,13 +60,13 @@ describe('calculateStateIncomeTax', () => {
 
   // Reference values worked out by hand from BRACKETS (single filer, wages = state income).
   it.each([
-    // CA: $5,706 deduction; $153 credit, $6 less per $2,500 (or part) of AGI over $252,203.
-    // 1% to $11,079; 2% to $26,264; 4% to $41,452; 6% to $57,542; 8% to $72,724; 9.3%...
-    ['CA', 30_000, 222.09], //    24,294: 110.79 + 13,215 × 2% − 153
-    ['CA', 65_000, 1_974.57], //  59,294: 1,987.41 + 1,752 × 8% − 153
-    ['CA', 150_000, 9_704.98], // 144,294: 3,201.97 + 71,570 × 9.3% − 153
-    ['CA', 270_000, 20_912.98], // 264,294: 3,201.97 + 191,570 × 9.3% − (153 − 8 steps × 6 = 105)
-    ['CA', 1_200_000, 129_677.71], // 1,194,294: 72,219.83 + 451,341 × 12.3% + 194,294 × 1% surcharge; credit 0
+    // CA 2026: $5,900 deduction; $158 credit, $6 less per $2,500 (or part) of AGI over $252,203 (2025 threshold).
+    // 1% to $11,456; 2% to $27,157; 4% to $42,861; 6% to $59,498; 8% to $75,197; 9.3% to $384,109; ... 12.3% over $768,213.
+    ['CA', 30_000, 209.44], //    24,100: 114.56 + 12,644 × 2% − 158
+    ['CA', 65_000, 1_873.08], //  59,100: 1,056.74 + 16,239 × 6% − 158
+    ['CA', 150_000, 9_560.86], // 144,100: 3,310.88 + 68,903 × 9.3% − 158
+    ['CA', 270_000, 20_768.86], // 264,100: 3,310.88 + 188,903 × 9.3% − (158 − 8 steps × 6 = 110)
+    ['CA', 1_200_000, 129_000.37], // 1,194,100: 74,675.27 + 425,887 × 12.3% + 194,100 × 1% surcharge; credit 0
     // NY: $8,000 deduction. 3.9% to $8,500; 4.4% to $11,700; 5.15% to $13,900; 5.4% to $80,650; 5.9% to $215,400
     ['NY', 30_000, 1_023.0], //   22,000: 585.60 + 8,100 × 5.4%
     ['NY', 65_000, 2_913.0], //   57,000: 585.60 + 43,100 × 5.4%
@@ -109,8 +109,8 @@ describe('calculateStateIncomeTax', () => {
       [40_000, 60_000],
       [60_000, 63_000],
     ]);
-    expect(stateTaxBreakdown(1_200_000, 'CA')!.surcharges[0].tax).toBeCloseTo(1_942.94);
-    expect(stateTaxBreakdown(65_000, 'CA')).toMatchObject({ personalCredits: 153, personalCreditLabel: 'Personal exemption credit' });
+    expect(stateTaxBreakdown(1_200_000, 'CA')!.surcharges[0].tax).toBeCloseTo(1_941);
+    expect(stateTaxBreakdown(65_000, 'CA')).toMatchObject({ personalCredits: 158, personalCreditLabel: 'Personal exemption credit' });
   });
 });
 

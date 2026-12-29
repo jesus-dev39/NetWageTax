@@ -194,13 +194,15 @@ const STATE_REVIEWS: Record<string, StateCode[]> = {
   // Flat-tax review (IL, KY, LA, MI, OH, UT) and progressive-state updates (AR, NE, RI, VA, VT, ME, HI, WI).
   '2026-10-04': ['AR', 'HI', 'IL', 'KY', 'LA', 'ME', 'MI', 'NE', 'OH', 'RI', 'UT', 'VA', 'VT', 'WI'],
   // Bracket engine (CA, NY, SC, WV; AZ, GA, MD, NC, OR) and the external review (Massachusetts surtax, Georgia deduction).
-  '2026-10-29': ['AZ', 'CA', 'GA', 'MA', 'MD', 'NC', 'NY', 'OR', 'SC', 'WV'],
+  '2026-10-29': ['AZ', 'GA', 'MA', 'MD', 'NC', 'NY', 'OR', 'SC', 'WV'],
   // Review of the states left from the initial data; only those confirmed unchanged for 2026:
   // AK (DOR personal income page), FL (Constitution Art. VII §5), SD (DOR), TN (DOR, Hall tax repealed
   // from 2021), TX (Constitution Art. VIII §24-a), WY (W.S. 39-7-101 repealed, 39-12-101), and MS
   // (DOR: 0% on the first $10,000, 4% for 2026; $2,300 standard deduction, $6,000 exemption). Updated the same day:
   // DC (rates; deduction note), MO (2026 brackets), PA (Philadelphia wage tax), WA (2028 tax note).
   '2026-11-12': ['AK', 'DC', 'FL', 'MO', 'MS', 'PA', 'SD', 'TN', 'TX', 'WA', 'WY'],
+  // California moved to the 2026 schedules, standard deduction and exemption credits (FTB Tax News, October 2026).
+  '2026-12-29': ['CA'],
 };
 const REVIEWED_ON = Object.fromEntries(
   Object.entries(STATE_REVIEWS).flatMap(([date, codes]) => codes.map((c) => [c, date])),
@@ -417,76 +419,75 @@ const BRACKETS: Partial<Record<StateCode, BracketSchedule>> = {
     note: 'The same brackets apply to single, joint, and head of household returns, on West Virginia taxable income after the $2,000 personal exemption ($4,000 on a joint return). Each dependent adds another $2,000, which we don’t include.',
   },
   CA: {
-    // 2025 single standard deduction (Form 540 instructions, https://www.ftb.ca.gov/forms/2025/2025-540-instructions.html)
-    // and personal exemption credit, $6 less for each $2,500 or part of federal AGI over $252,203
-    // (540 2EZ tax table, https://www.ftb.ca.gov/forms/2025/2025-540-2ez-taxtable-single.pdf).
-    // Joint and head of household: Schedules Y and Z of the same PDF, the $11,412 standard deduction (Form 540 instructions,
-    // line 18), and the AGI Limitation Worksheet: credits reduced above $504,411 (joint) or $378,310 (head of household)
-    // of federal AGI, $6 per credit for each $2,500 or part. Form 540, line 7: 2 personal credits on a joint return, 1 for
-    // a head of household. Dependent exemption credits aren't included. The 1% surcharge is the same for every status.
+    // 2026 figures: FTB Tax News, October 2026 (https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html):
+    // Schedules X, Y and Z, standard deduction $5,900 single / $11,800 joint and head of household, personal exemption
+    // credit $158 ($316 on a joint return). The 2026 AGI thresholds for reducing the credits ($6 per credit for each $2,500
+    // or part of federal AGI over the threshold) aren't published yet: these are the 2025 ones ($252,203 single,
+    // $504,411 joint, $378,310 head of household; PENDING-UPDATES). Dependent exemption credits aren't included.
+    // The 1% surcharge is the same for every status.
     engine: {
-      deduction: { kind: 'fixed', amount: 5_706, label: 'Standard deduction' },
+      deduction: { kind: 'fixed', amount: 5_900, label: 'Standard deduction' },
       surcharges: [{ over: 1_000_000, rate: 0.01, label: 'Behavioral Health Services Tax' }],
       personalCredits: {
-        amount: 153,
+        amount: 158,
         label: 'Personal exemption credit',
         phaseout: { start: 252_203, stepSize: 2_500, reductionPerStep: 6 },
       },
       bracketsByStatus: {
         mfj: [
           { over: 0, rate: 0.01 },
-          { over: 22_158, rate: 0.02 },
-          { over: 52_528, rate: 0.04 },
-          { over: 82_904, rate: 0.06 },
-          { over: 115_084, rate: 0.08 },
-          { over: 145_448, rate: 0.093 },
-          { over: 742_958, rate: 0.103 },
-          { over: 891_542, rate: 0.113 },
-          { over: 1_485_906, rate: 0.123 },
+          { over: 22_912, rate: 0.02 },
+          { over: 54_314, rate: 0.04 },
+          { over: 85_722, rate: 0.06 },
+          { over: 118_996, rate: 0.08 },
+          { over: 150_394, rate: 0.093 },
+          { over: 768_218, rate: 0.103 },
+          { over: 921_854, rate: 0.113 },
+          { over: 1_536_426, rate: 0.123 },
         ],
         hoh: [
           { over: 0, rate: 0.01 },
-          { over: 22_173, rate: 0.02 },
-          { over: 52_530, rate: 0.04 },
-          { over: 67_716, rate: 0.06 },
-          { over: 83_805, rate: 0.08 },
-          { over: 98_990, rate: 0.093 },
-          { over: 505_208, rate: 0.103 },
-          { over: 606_251, rate: 0.113 },
-          { over: 1_010_417, rate: 0.123 },
+          { over: 22_927, rate: 0.02 },
+          { over: 54_316, rate: 0.04 },
+          { over: 70_018, rate: 0.06 },
+          { over: 86_654, rate: 0.08 },
+          { over: 102_356, rate: 0.093 },
+          { over: 522_385, rate: 0.103 },
+          { over: 626_864, rate: 0.113 },
+          { over: 1_044_771, rate: 0.123 },
         ],
       },
       deductionByStatus: {
-        mfj: { kind: 'fixed', amount: 11_412, label: 'Standard deduction' },
-        hoh: { kind: 'fixed', amount: 11_412, label: 'Standard deduction' },
+        mfj: { kind: 'fixed', amount: 11_800, label: 'Standard deduction' },
+        hoh: { kind: 'fixed', amount: 11_800, label: 'Standard deduction' },
       },
       personalCreditsByStatus: {
         mfj: {
-          amount: 306,
-          label: 'Personal exemption credits (2 × $153)',
+          amount: 316,
+          label: 'Personal exemption credits (2 × $158)',
           phaseout: { start: 504_411, stepSize: 2_500, reductionPerStep: 12 },
         },
         hoh: {
-          amount: 153,
+          amount: 158,
           label: 'Personal exemption credit',
           phaseout: { start: 378_310, stepSize: 2_500, reductionPerStep: 6 },
         },
       },
     },
-    year: 2025,
-    source: 'https://www.ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf',
+    year: 2026,
+    source: 'https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html',
     brackets: [
       { over: 0, rate: 0.01 },
-      { over: 11_079, rate: 0.02 },
-      { over: 26_264, rate: 0.04 },
-      { over: 41_452, rate: 0.06 },
-      { over: 57_542, rate: 0.08 },
-      { over: 72_724, rate: 0.093 },
-      { over: 371_479, rate: 0.103 },
-      { over: 445_771, rate: 0.113 },
-      { over: 742_953, rate: 0.123 },
+      { over: 11_456, rate: 0.02 },
+      { over: 27_157, rate: 0.04 },
+      { over: 42_861, rate: 0.06 },
+      { over: 59_498, rate: 0.08 },
+      { over: 75_197, rate: 0.093 },
+      { over: 384_109, rate: 0.103 },
+      { over: 460_927, rate: 0.113 },
+      { over: 768_213, rate: 0.123 },
     ],
-    note: 'California adds a 1% Behavioral Health Services Tax (formerly the Mental Health Services Tax) on taxable income over $1,000,000, for a top marginal rate of 13.3%, whatever your filing status. Joint and head of household returns have a $11,412 standard deduction; a joint return gets two $153 personal exemption credits.',
+    note: 'California adds a 1% Behavioral Health Services Tax (formerly the Mental Health Services Tax) on taxable income over $1,000,000, for a top marginal rate of 13.3%, whatever your filing status. Joint and head of household returns have an $11,800 standard deduction; a joint return gets two $158 personal exemption credits.',
   },
   VT: {
     year: 2025,

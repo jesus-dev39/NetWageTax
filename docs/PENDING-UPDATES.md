@@ -45,10 +45,11 @@ publish the next year's numbers, and all states every January.
       instructions are published, replace `bracketsSource` (currently the NYS-50-T-NYS withholding
       tables) with the IT-201 instructions' tax rate schedule, and confirm the single-filer brackets
       match the ones on the page.
-- [ ] **California: update to the 2026 brackets when the FTB publishes them.** Replace the 2025
-      schedule in `BRACKETS.CA` and set `year: 2026`, update the single standard deduction ($5,706)
-      and the personal exemption credit ($153, phase-out above $252,203) in its `engine`, and update the CA reference values in `state-tax-data.test.ts`. The inflation note above the table then
-      disappears on its own (it only shows when `bracketsYear` is before 2026).
+- [x] **California: 2026 brackets, standard deduction and credits (done 2026-12-29).** From FTB Tax News,
+      October 2026: Schedules X, Y and Z, $5,900 / $11,800 standard deduction, $158 / $316 credits.
+- [ ] **California: 2026 credit phase-out thresholds.** Still the 2025 ones ($252,203 single, $504,411 joint,
+      $378,310 HoH): the FTB publishes the complete 2026 amounts "in late December" (Form 540 instructions,
+      AGI Limitation Worksheet). Only affects federal AGI over those amounts.
 - [ ] **Georgia: check the 2027 rate and standard deduction (January 2027).** HB 463 (2026) cuts the
       rate by 0.125 point a year toward 3.99% only if state revenue conditions are met: confirm whether
       2027 is 4.865% or stays at 4.99%. The single standard deduction is $15,000 from 2026 (Sections 2-3
@@ -199,9 +200,7 @@ publish the next year's numbers, and all states every January.
             dependent credits and exemptions (California's dependent exemption credit, New York's $1,000 and West
             Virginia's $2,000 exemption per dependent). Until then the calculators say "Doesn’t include dependent
             credits or exemptions" next to the state tax for joint and head of household filers.
-      - [ ] California: when the FTB publishes the 2026 figures, update Schedules Y and Z, the $11,412
-            joint/HoH standard deduction, and the credit phase-out thresholds ($504,411 joint, $378,310 HoH)
-            together with the single ones, then the CA cases in `state-brackets-by-status.test.ts`.
+      - [x] California: Schedules Y and Z, $11,800 joint/HoH deduction and $316 joint credits updated to 2026 (2026-12-29).
       - Utah (credits piece): the taxpayer tax credit (6% of the federal standard deduction, reduced as
         income rises) isn't applied today. Include it with its income phase-out when the engine runs on
         brackets and credits.
