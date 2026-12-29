@@ -120,7 +120,7 @@ export function buildPaycheckRows(input: PaycheckInput, r: PaycheckResult): Payc
       ? [
           {
             ...row(r.statePayroll.label, r.statePayroll.total, 'tax', r.statePayroll.lines.map((l) => l.detail).join(' · ')),
-            note: joinNotes(r.statePayroll.note, STATE_RULES_NOTE),
+            note: joinNotes(r.statePayroll.note, r.statePayroll.year < PAYCHECK_TAX_YEAR ? STATE_RULES_NOTE : undefined),
           },
         ]
       : []),

@@ -205,3 +205,17 @@ publish the next year's numbers, and all states every January.
       - Utah (credits piece): the taxpayer tax credit (6% of the federal standard deduction, reduced as
         income rises) isn't applied today. Include it with its income phase-out when the engine runs on
         brackets and credits.
+
+## State pages: take-home block (added 2026-12-29)
+
+- [x] Take-home table (single and, where the joint state tax is exact, married filing jointly), payroll
+      deductions table with sources, neighbor comparison by take-home pay, no repeated neighbors under
+      "Similar states", and the $0 example removed from states with no tax on wages.
+- [x] Maryland FAMLI from January 1, 2027: 0.45% employee share up to the Social Security wage base
+      (`STATE_PAYROLL_RULES_BY_YEAR[2027].MD`, Maryland Department of Labor).
+- [ ] "What changed in 2026" section: not added. Each entry needs its own official source; do it state by
+      state during the January review (candidates already sourced in the data: GA HB 463, MO 2026 brackets,
+      NY rate cut, OH flat 2.75%, SC H.4216, WV SB 392, MS 4%, WA 2028 tax, Philadelphia wage tax).
+- [ ] When other states publish their 2027 payroll rates (CA SDI, WA PFML, NY PFL, NJ, CO, MN...), add them to
+      `STATE_PAYROLL_RULES_BY_YEAR[2027]` with `year: 2027`; the "2026 state rules" note then disappears from
+      that row by itself.

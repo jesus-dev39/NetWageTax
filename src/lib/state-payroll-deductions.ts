@@ -12,7 +12,8 @@
  * Casi todos los tipos y topes cambian cada enero (docs/MAINTENANCE.md, calendario).
  */
 
-import { SOCIAL_SECURITY_WAGE_BASE_2026 } from './fica';
+import { SOCIAL_SECURITY_WAGE_BASE_2026, SOCIAL_SECURITY_WAGE_BASE_2027 } from './fica';
+import { PAYCHECK_TAX_YEAR, SITE_TAX_YEAR } from './site';
 import type { StateCode } from './state-tax-data';
 import type { TipsOvertimeSource } from './state-tips-overtime';
 
@@ -39,6 +40,8 @@ export interface StatePayrollRule {
   sources: TipsOvertimeSource[];
   /** Date we last checked the figures (YYYY-MM-DD). */
   checked: string;
+  /** Tax year of the figures; omitted = SITE_TAX_YEAR (the 2026 state rules). */
+  year?: number;
 }
 
 /** Shown with every state payroll deduction. */
@@ -194,6 +197,8 @@ export interface PayrollDeductionLine {
 }
 
 export interface StatePayrollDeductions {
+  /** Tax year of the rules used. */
+  year: number;
   label: string;
   total: number;
   lines: PayrollDeductionLine[];
@@ -218,12 +223,37 @@ function programDetail(p: PayrollProgram): string {
   return p.wageCap ? `${base} of wages up to ${usd(p.wageCap)}` : `${base} of all wages`;
 }
 
+/**
+ * Rules for a later year that replace the 2026 ones in the paycheck calculator once PAYCHECK_TAX_YEAR reaches
+ * that year. Only for programs whose new-year figures are officially confirmed.
+ */
+export const STATE_PAYROLL_RULES_BY_YEAR: Record<number, Partial<Record<StateCode, StatePayrollRule>>> = {
+  2027: {
+    MD: {
+      label: 'Maryland FAMLI',
+      // 0.9% total from January 1, 2027, split equally (0.45% employee), on wages up to the Social Security wage base.
+      programs: [{ name: 'FAMLI', rate: 0.0045, wageCap: SOCIAL_SECURITY_WAGE_BASE_2027 }],
+      note: 'Contributions start January 1, 2027.',
+      sources: [{ label: 'Maryland Department of Labor: FAMLI contributions', url: 'https://paidleave.maryland.gov/employers/contributions', date: 'April 2026' }],
+      checked: '2026-12-29',
+      year: 2027,
+    },
+  },
+};
+
+/** The rule the paycheck calculator applies for `stateCode`: the PAYCHECK_TAX_YEAR one when there is one. */
+export function payrollRuleFor(stateCode: StateCode | null): StatePayrollRule | undefined {
+  if (!stateCode) return undefined;
+  return STATE_PAYROLL_RULES_BY_YEAR[PAYCHECK_TAX_YEAR]?.[stateCode] ?? STATE_PAYROLL_RULES[stateCode];
+}
+
 /** The state's employee payroll deductions on `annualWages`; null when the state has none. */
 export function statePayrollDeductions(stateCode: StateCode | null, annualWages: number): StatePayrollDeductions | null {
-  const rule = stateCode ? STATE_PAYROLL_RULES[stateCode] : undefined;
+  const rule = payrollRuleFor(stateCode);
   if (!rule || rule.programs.length === 0) return null;
   const lines = rule.programs.map((p) => ({ name: p.name, amount: programAmount(p, annualWages), detail: programDetail(p) }));
   return {
+    year: rule.year ?? SITE_TAX_YEAR,
     label: rule.label,
     total: lines.reduce((t, l) => t + l.amount, 0),
     lines,
@@ -233,6 +263,6 @@ export function statePayrollDeductions(stateCode: StateCode | null, annualWages:
 
 /** Note for states with no deduction to apply (Maryland, Vermont); undefined otherwise. */
 export function statePayrollNoteOnly(stateCode: StateCode | null): string | undefined {
-  const rule = stateCode ? STATE_PAYROLL_RULES[stateCode] : undefined;
+  const rule = payrollRuleFor(stateCode);
   return rule && rule.programs.length === 0 ? rule.note : undefined;
 }

@@ -59,12 +59,11 @@ describe('caps and maximums', () => {
     expect(total('PA', 200_000)).toBe(140); // no cap
   });
 
-  it('is nothing in Maryland, Vermont, states without a program, and with no state', () => {
-    expect(statePayrollDeductions('MD', 65_000)).toBeNull();
+  it('is nothing in Vermont, states without a program, and with no state', () => {
     expect(statePayrollDeductions('VT', 65_000)).toBeNull();
     expect(statePayrollDeductions('TX', 65_000)).toBeNull();
     expect(statePayrollDeductions(null, 65_000)).toBeNull();
-    expect(statePayrollNoteOnly('MD')).toMatch(/January 1, 2027/);
+    expect(statePayrollNoteOnly('MD')).toBeUndefined();
     expect(statePayrollNoteOnly('VT')).toMatch(/0\.11%/);
     expect(statePayrollNoteOnly('CA')).toBeUndefined();
   });
@@ -121,5 +120,26 @@ describe('in the paycheck calculator', () => {
 
   it('leaves the home page reference case alone: $2,095.21 with no state', () => {
     expect(calculatePaycheck({ ...base, stateCode: null }).netPerPeriod.toFixed(2)).toBe('2095.21');
+  });
+});
+
+describe('Maryland FAMLI from January 1, 2027 (2027 paychecks)', () => {
+  it('withholds 0.45% of wages up to the 2027 Social Security wage base', () => {
+    const md = statePayrollDeductions('MD', 65_000)!;
+    expect([md.label, md.year, +md.total.toFixed(2)]).toEqual(['Maryland FAMLI', 2027, 292.5]); // 0.45% × $65,000
+    expect(+statePayrollDeductions('MD', 250_000)!.total.toFixed(2)).toBe(865.35); // 0.45% × $192,300
+    expect(md.note).toContain('Contributions start January 1, 2027.');
+  });
+
+  it('doesn’t add the 2026-rules note to the Maryland row, and does to the others', async () => {
+    const { buildPaycheckRows } = await import('./paycheck-summary');
+    const input = (stateCode: StateCode): PaycheckInput => ({
+      mode: 'salary', hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: 65_000,
+      frequency: 'biweekly', filingStatus: 'single', stateCode,
+    });
+    const md = buildPaycheckRows(input('MD'), calculatePaycheck(input('MD'))).find((r) => r.label === 'Maryland FAMLI')!;
+    expect(md.note).not.toContain('2026 state rules');
+    const ca = buildPaycheckRows(input('CA'), calculatePaycheck(input('CA'))).find((r) => r.label === 'California SDI')!;
+    expect(ca.note).toContain('2026 state rules');
   });
 });

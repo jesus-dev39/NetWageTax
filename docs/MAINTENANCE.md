@@ -643,6 +643,18 @@ Los tests de `src/lib/state-tax-data.test.ts` fijan algunos de estos valores (po
 la deducción de Georgia). Si un test falla después de un cambio que has comprobado con la fuente
 oficial, actualiza el número del test.
 
+### 3.4.3 Bloque de sueldo neto en las páginas de estado
+
+Cada página de estado muestra el sueldo neto a $40,000, $65,000 y $100,000 (`takeHomeRows` en
+`src/lib/state-page-content.ts`), calculado con la calculadora de nómina (`PAYCHECK_TAX_YEAR`). La columna de
+casados solo sale en los estados sin impuesto y en los del motor de tramos (`showsJointTakeHome`). Los
+descuentos de nómina y la comparación con los vecinos salen de los mismos datos. No hay cifras escritas a mano:
+si cambias un tipo o un tramo, las tablas cambian solas.
+
+Cuando un estado publique sus descuentos de nómina del año nuevo, añádelos en
+`STATE_PAYROLL_RULES_BY_YEAR` (en `state-payroll-deductions.ts`) con `year` y fuente; Maryland FAMLI 2027 es el
+ejemplo.
+
 ### 3.5 Fechas de revisión
 
 Después de cada revisión, actualiza las fechas. La web las muestra a los usuarios.

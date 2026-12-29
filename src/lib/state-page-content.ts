@@ -9,9 +9,12 @@ import {
   calculateStateIncomeTax,
   GRADUATED_REFERENCE_WAGE,
   STATES,
+  singleRatesWarning,
   STATES_BY_CODE,
   type StateTaxInfo,
 } from './state-tax-data';
+import { calculatePaycheck } from './paycheck';
+import { payrollRuleFor, statePayrollDeductions } from './state-payroll-deductions';
 import type { TipsOvertimeTreatment } from './state-tips-overtime';
 import { SENIOR_PARAMS_BY_YEAR } from './obbba-params';
 import { SITE_TAX_YEAR } from './site';
@@ -258,4 +261,102 @@ function listJoin(items: string[]): string {
   if (items.length <= 1) return items.join('');
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+}
+
+// ---------------------------------------------------------------------------
+// Take-home pay block (December 2026): figures that differ from state to state, worked out with the
+// paycheck calculator, instead of text that repeats across pages.
+// ---------------------------------------------------------------------------
+
+/** Salaries in the take-home table. */
+export const TAKE_HOME_WAGES = [40_000, 65_000, 100_000] as const;
+
+/** Pay frequency of the take-home table (the paycheck calculator's default). */
+export const TAKE_HOME_FREQUENCY = 'biweekly' as const;
+
+function paycheckFor(s: StateTaxInfo, wage: number, filingStatus: 'single' | 'mfj') {
+  return calculatePaycheck({
+    mode: 'salary', hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: wage,
+    frequency: TAKE_HOME_FREQUENCY, filingStatus, stateCode: s.code,
+  });
+}
+
+/**
+ * Joint columns only where the state tax for a joint return is worked out with the state's own joint
+ * rules: the bracket-engine states and the states with no tax on wages. Elsewhere the estimate uses
+ * single-filer rules for every status, so a joint figure would be misleading.
+ */
+export function showsJointTakeHome(s: StateTaxInfo): boolean {
+  return s.structure === 'none' || singleRatesWarning(s.code, 'mfj') === undefined;
+}
+
+export interface TakeHomeRow {
+  wage: number;
+  single: { perPaycheck: number; perYear: number };
+  mfj?: { perPaycheck: number; perYear: number };
+}
+
+export function takeHomeRows(s: StateTaxInfo): TakeHomeRow[] {
+  const joint = showsJointTakeHome(s);
+  return TAKE_HOME_WAGES.map((wage) => {
+    const single = paycheckFor(s, wage, 'single');
+    const mfj = joint ? paycheckFor(s, wage, 'mfj') : undefined;
+    return {
+      wage,
+      single: { perPaycheck: single.netPerPeriod, perYear: single.netAnnual },
+      ...(mfj ? { mfj: { perPaycheck: mfj.netPerPeriod, perYear: mfj.netAnnual } } : {}),
+    };
+  });
+}
+
+/** What the take-home figures subtract, in words: "federal income tax, Social Security, Medicare, California income tax, and California SDI". */
+export function takeHomeIncludes(s: StateTaxInfo): string {
+  const items = ['federal income tax', 'Social Security', 'Medicare'];
+  if (s.structure !== 'none') items.push(`${s.name} income tax`);
+  const payroll = payrollRuleFor(s.code);
+  if (payroll && payroll.programs.length > 0) items.push(payroll.label);
+  return listJoin(items);
+}
+
+export interface PayrollTableRow {
+  name: string;
+  detail: string;
+  amounts: number[];
+}
+
+/** The state's employee payroll deductions at each take-home salary; null when there are none. */
+export function payrollTable(s: StateTaxInfo): { label: string; rows: PayrollTableRow[]; note: string } | null {
+  const at = TAKE_HOME_WAGES.map((w) => statePayrollDeductions(s.code, w));
+  const first = at[0];
+  if (!first) return null;
+  return {
+    label: first.label,
+    rows: first.lines.map((l, i) => ({ name: l.name, detail: l.detail, amounts: at.map((d) => d!.lines[i].amount) })),
+    note: first.note,
+  };
+}
+
+export interface NeighborTakeHomeRow {
+  state: StateTaxInfo;
+  takeHome: number;
+  /** Neighbor's take-home minus this state's, single filer at the example wage. */
+  diff: number;
+  isSelf: boolean;
+}
+
+/** This state and its neighbors, by take-home pay at the example wage (single filer), highest first. */
+export function neighborTakeHomeRows(s: StateTaxInfo): NeighborTakeHomeRow[] {
+  const own = paycheckFor(s, EXAMPLE_WAGE, 'single').netAnnual;
+  return [s.code, ...s.neighbors]
+    .map((c) => STATES_BY_CODE[c])
+    .map((state) => {
+      const takeHome = state.code === s.code ? own : paycheckFor(state, EXAMPLE_WAGE, 'single').netAnnual;
+      return { state, takeHome, diff: takeHome - own, isSelf: state.code === s.code };
+    })
+    .sort((a, b) => b.takeHome - a.takeHome || a.state.name.localeCompare(b.state.name));
+}
+
+/** Neighbors with local income taxes, for the note under the comparison. */
+export function neighborsWithLocalTax(s: StateTaxInfo): StateTaxInfo[] {
+  return [s.code, ...s.neighbors].map((c) => STATES_BY_CODE[c]).filter((x) => Boolean(x.localTaxNote));
 }

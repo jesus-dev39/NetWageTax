@@ -4,7 +4,8 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import FaqList from '../../components/FaqList.astro';
 import { formatUSD, formatUSDCents } from '../../components/CurrencyInput';
-import { formatLongDate } from '../../lib/site';
+import { formatLongDate, PAYCHECK_TAX_YEAR, STATE_RULES_NOTE } from '../../lib/site';
+import { payrollRuleFor, statePayrollNoteOnly } from '../../lib/state-payroll-deductions';
 import {
   formatStateRate,
   relatedStates,
@@ -19,12 +20,18 @@ import {
   exampleTax,
   leadParagraph,
   metaDescription,
-  neighborRows,
+  neighborsWithLocalTax,
   neighborSummary,
+  neighborTakeHomeRows,
   noIncomeTaxFaq,
   pageTitle,
+  payrollTable,
   pct,
   rankingSentences,
+  showsJointTakeHome,
+  TAKE_HOME_WAGES,
+  takeHomeIncludes,
+  takeHomeRows,
   stateCalculatorLinks,
   STRUCTURE_NAME,
   tipsOvertimeStatus,
@@ -55,8 +62,15 @@ const statusTables = STATUS_TABLES.flatMap(([status, who]) => {
   const brackets = s.bracketEngine?.bracketsByStatus?.[status];
   return brackets && JSON.stringify(brackets) !== JSON.stringify(s.brackets) ? [{ id: `brackets-${status}`, who, brackets }] : [];
 });
-const neighbors = neighborRows(s);
-const related = relatedStates(s.code);
+const neighbors = neighborTakeHomeRows(s);
+const neighborLocal = neighborsWithLocalTax(s);
+// Related states: only those not already in the neighbor comparison.
+const related = relatedStates(s.code, 8).filter((r) => !s.neighbors.includes(r.code)).slice(0, 4);
+const takeHome = takeHomeRows(s);
+const joint = showsJointTakeHome(s);
+const payroll = payrollTable(s);
+const payrollRule = payrollRuleFor(s.code);
+const payrollNoteOnly = statePayrollNoteOnly(s.code);
 const tipsStatus = tipsOvertimeStatus(s);
 const tips = s.tipsOvertime;
 const TIPS_HEADLINE: Record<Exclude<TipsOvertimeTreatment, 'no-wage-tax'>, string> = {
@@ -118,6 +132,8 @@ const bracketsSourceLabel = s.bracketsSource
   : '';
 
 const diffLabel = (d: number) => (Math.round(d) === 0 ? 'Same' : `${d > 0 ? '+' : '−'}${formatUSD(Math.abs(d))}`);
+const listNames = (xs: StateTaxInfo[]) =>
+  xs.length <= 1 ? xs.map((x) => x.name).join('') : `${xs.slice(0, -1).map((x) => x.name).join(', ')}${xs.length > 2 ? ',' : ''} and ${xs.at(-1)!.name}`;
 // Design tables (docs/DESIGN.md §6): surface header, 1px rows.
 const th = 'bg-surface px-3 py-2 text-left font-semibold text-ink';
 const td = 'border-t border-line px-3 py-2';
@@ -252,14 +268,9 @@ const revenueLink = s.sourceUrl
           ))
       }
 
-      <h2 id="example">Example: {formatUSD(EXAMPLE_WAGE)} salary, single filer</h2>
+      {s.structure !== 'none' && <h2 id="example">Example: {formatUSD(EXAMPLE_WAGE)} salary, single filer</h2>}
       {
-        s.structure === 'none' ? (
-          <p>
-            On a {formatUSD(EXAMPLE_WAGE)} salary, {s.name} state income tax is <strong>{formatUSD(0)}</strong>. You
-            still pay federal income tax and FICA (Social Security and Medicare).
-          </p>
-        ) : breakdown ? (
+        s.structure === 'none' ? null : breakdown ? (
           <>
             <div class="overflow-x-auto">
               <table class="w-full text-[15px]">
@@ -368,19 +379,97 @@ const revenueLink = s.sourceUrl
         )
       }
 
-      <h2 id="calculators">Calculators for {s.name}</h2>
-      <ul class="!list-none !pl-0">
-        {
-          stateCalculatorLinks(s).map((c) => (
-            <li class="!mt-0 border-b border-line py-3 first:border-t">
-              <a href={c.href} class="text-[19px]/[1.3] font-semibold">
-                {c.title}
-              </a>
-              <p class="!mt-1 text-[15px] text-ink-2">{c.body}</p>
-            </li>
-          ))
-        }
-      </ul>
+      <h2 id="take-home">{s.name} take-home pay in {PAYCHECK_TAX_YEAR}</h2>
+      <p>
+        What a paycheck leaves after {takeHomeIncludes(s)}, paid every two weeks with the standard deduction and no 401(k)
+        or health insurance deductions.{!joint && ` Joint returns aren’t shown because our ${s.name} estimate uses single-filer rules for every filing status.`}
+        {s.structure !== 'none' && STATE_RULES_NOTE && ` ${s.name}: ${STATE_RULES_NOTE.charAt(0).toLowerCase()}${STATE_RULES_NOTE.slice(1)}`}
+        {s.localTaxNote && ' Local income taxes aren’t included.'}
+      </p>
+      <div class="overflow-x-auto">
+        <table class="num w-full text-[15px]">
+          <caption class="sr-only">Take-home pay in {s.name} at three salaries</caption>
+          <thead>
+            <tr>
+              <th scope="col" class={th}>Salary</th>
+              <th scope="col" class={`${th} text-right`}>Single, per paycheck</th>
+              <th scope="col" class={`${th} text-right ${joint ? 'hidden sm:table-cell' : ''}`}>Single, per year</th>
+              {joint && <th scope="col" class={`${th} text-right`}>Married jointly, per paycheck</th>}
+              {joint && <th scope="col" class={`${th} hidden text-right sm:table-cell`}>Married jointly, per year</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              takeHome.map((r) => (
+                <tr>
+                  <th scope="row" class={`${td} text-left font-normal`}>{formatUSD(r.wage)}</th>
+                  <td class={`${td} text-right`}>{formatUSDCents(r.single.perPaycheck)}</td>
+                  <td class={`${td} text-right ${joint ? 'hidden sm:table-cell' : ''}`}>{formatUSD(r.single.perYear)}</td>
+                  {r.mfj && <td class={`${td} text-right`}>{formatUSDCents(r.mfj.perPaycheck)}</td>}
+                  {r.mfj && <td class={`${td} hidden text-right sm:table-cell`}>{formatUSD(r.mfj.perYear)}</td>}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p>
+        <a href={paycheckHref}>Calculate your own {s.name} paycheck</a>, with hourly pay, overtime, and other pay schedules.
+      </p>
+
+      {
+        payroll && payrollRule && (
+          <>
+            <h2 id="payroll-deductions">{s.name} payroll deductions</h2>
+            <p>
+              Besides income tax, {s.name} has employee payroll deductions that come out of every paycheck. The take-home
+              figures above include them.
+            </p>
+            <div class="overflow-x-auto">
+              <table class="num w-full text-[15px]">
+                <caption class="sr-only">{payroll.label} at three salaries, per year</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" class={th}>Program and rate</th>
+                    {TAKE_HOME_WAGES.map((w, i) => <th scope="col" class={`${th} text-right ${i === 0 ? 'hidden sm:table-cell' : ''}`}>On {formatUSD(w)}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {
+                    payroll.rows.map((r) => (
+                      <tr>
+                        <th scope="row" class={`${td} text-left font-normal`}>{r.detail}</th>
+                        {r.amounts.map((a, i) => <td class={`${td} text-right ${i === 0 ? 'hidden sm:table-cell' : ''}`}>{formatUSDCents(a)}</td>)}
+                      </tr>
+                    ))
+                  }
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[15px] text-ink-2">
+              {payroll.note} Source:{' '}
+              {
+                payrollRule.sources.map((src, i) => (
+                  <>
+                    {i > 0 && '; '}
+                    <a href={src.url} rel="noopener" target="_blank">{src.label}</a>
+                    {src.date && `, ${src.date}`}
+                  </>
+                ))
+              }
+              . Checked <time datetime={payrollRule.checked}>{formatLongDate(payrollRule.checked)}</time>.
+            </p>
+          </>
+        )
+      }
+      {
+        payrollNoteOnly && payrollRule && (
+          <>
+            <h2 id="payroll-deductions">{s.name} payroll deductions</h2>
+            <p>{payrollNoteOnly}</p>
+          </>
+        )
+      }
 
       <h2 id="tips-overtime">Does {s.name} tax tips and overtime?</h2>
       {
@@ -454,31 +543,38 @@ const revenueLink = s.sourceUrl
       <h2 id="neighbors">{s.name} vs. neighboring states</h2>
       <p>{neighborSummary(s)}</p>
       {
-        neighbors.length > 0 && (
-          <div class="overflow-x-auto">
-            <table class="w-full text-[15px]">
-              <thead>
-                <tr>
-                  <th scope="col" class={th}>State</th>
-                  <th scope="col" class={`${th} hidden sm:table-cell`}>Rate</th>
-                  <th scope="col" class={`${th} text-right`}>Est. tax on {formatUSD(EXAMPLE_WAGE)}</th>
-                  <th scope="col" class={`${th} text-right`}>vs. {s.name}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {neighbors.map((n) => (
+        neighbors.length > 1 && (
+          <>
+            <div class="overflow-x-auto">
+              <table class="num w-full text-[15px]">
+                <caption class="mb-2 text-left text-[15px] text-ink-2">
+                  Take-home pay on a {formatUSD(EXAMPLE_WAGE)} salary, single filer, {PAYCHECK_TAX_YEAR}
+                </caption>
+                <thead>
                   <tr>
-                    <td class={td}>
-                      <a href={statePagePath(n.state)}>{n.state.name}</a>
-                    </td>
-                    <td class={`${td} hidden sm:table-cell`}>{formatStateRate(n.state)}</td>
-                    <td class={`${td} text-right`}>{formatUSD(n.tax)}</td>
-                    <td class={`${td} text-right`}>{diffLabel(n.diff)}</td>
+                    <th scope="col" class={th}>State</th>
+                    <th scope="col" class={`${th} hidden sm:table-cell`}>Income tax rate</th>
+                    <th scope="col" class={`${th} text-right`}>Take-home a year</th>
+                    <th scope="col" class={`${th} text-right`}>vs. {s.name}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {neighbors.map((n) => (
+                    <tr class={n.isSelf ? 'font-semibold' : ''}>
+                      <td class={td}>{n.isSelf ? n.state.name : <a href={statePagePath(n.state)}>{n.state.name}</a>}</td>
+                      <td class={`${td} hidden sm:table-cell`}>{formatStateRate(n.state)}</td>
+                      <td class={`${td} text-right`}>{formatUSD(n.takeHome)}</td>
+                      <td class={`${td} text-right`}>{n.isSelf ? '—' : diffLabel(n.diff)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[15px] text-ink-2">
+              Take-home after federal income tax, Social Security, Medicare, state income tax, and state payroll deductions.
+              {neighborLocal.length > 0 && ` Local income taxes in ${listNames(neighborLocal)} aren’t included.`}
+            </p>
+          </>
         )
       }
 
@@ -494,6 +590,20 @@ const revenueLink = s.sourceUrl
         )
       }
 
+      <h2 id="calculators">Calculators for {s.name}</h2>
+      <p>
+        {
+          stateCalculatorLinks(s).map((c, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={c.href}>{c.title}</a>
+            </>
+          ))
+        }
+        . The paycheck and tips and overtime calculators open with {s.name} selected; the senior and car loan interest
+        calculators are federal only.{s.code === 'OR' && ` ${stateCalculatorLinks(s)[3].body.split('. ').slice(1).join('. ')}`}
+      </p>
+
       <h2 id="source">Official source</h2>
       {
         s.sourceUrl ? (
@@ -505,17 +615,21 @@ const revenueLink = s.sourceUrl
         )
       }
 
-      <h2 id="related">Related states</h2>
-      <ul class="!list-none !pl-0">
-        {
-          related.map((r) => (
-            <li class="!mt-0 flex flex-wrap justify-between gap-x-4 border-b border-line py-2.5 first:border-t">
-              <a href={statePagePath(r)}>{r.name}</a>
-              <span class="num text-ink-2">{formatStateRate(r)}</span>
-            </li>
-          ))
-        }
-      </ul>
+      {
+        related.length > 0 && (
+          <>
+            <h2 id="related">Similar states</h2>
+            <ul class="!list-none !pl-0">
+              {related.map((r) => (
+                <li class="!mt-0 flex flex-wrap justify-between gap-x-4 border-b border-line py-2.5 first:border-t">
+                  <a href={statePagePath(r)}>{r.name}</a>
+                  <span class="num text-ink-2">{formatStateRate(r)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
       <p>
         <a href="/state-taxes/">All states and DC on the map</a>
       </p>
