@@ -8,7 +8,7 @@ import RelatedDeductions from '../../components/RelatedDeductions.astro';
 import { formatUSD } from '../../components/CurrencyInput';
 import { ADDITIONAL_STANDARD_DEDUCTION_AGED_2026, STANDARD_DEDUCTION_2026 } from '../../lib/marginal-rate';
 import { SENIOR_PARAMS_BY_YEAR, seniorBirthCutoffLabel } from '../../lib/obbba-params';
-import { SITE_TAX_YEAR } from '../../lib/site';
+import { PAYCHECK_TAX_YEAR, RETURN_YEAR_LABEL, SITE_TAX_YEAR } from '../../lib/site';
 
 // Every figure comes from the constants the calculator uses.
 const p = SENIOR_PARAMS_BY_YEAR[SITE_TAX_YEAR];
@@ -117,7 +117,9 @@ const faqSchema = {
     title={`${SITE_TAX_YEAR} senior deduction calculator`}
     lead={`See how much of the new ${amount} deduction for people 65 and older you can claim after the income phase-out, and what it saves in federal income tax.`}
     breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Senior deduction calculator' }]}
-  />
+  >
+    {PAYCHECK_TAX_YEAR > SITE_TAX_YEAR && <p class="mt-3 font-semibold text-ink">{RETURN_YEAR_LABEL}</p>}
+  </PageHeader>
 
   <div class="container-page flex flex-col gap-12 py-10">
     <!--

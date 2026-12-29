@@ -1,3 +1,4 @@
+import { STATE_RULES_NOTE } from './site';
 import { describe, it, expect } from 'vitest';
 import { calculatePaycheck, type PaycheckInput } from './paycheck';
 import { buildPaycheckRows, buildPaycheckSummary } from './paycheck-summary';
@@ -103,7 +104,7 @@ describe('in the paycheck calculator', () => {
     const r = calculatePaycheck(base);
     const rows = buildPaycheckRows(base, r);
     const sdi = rows.find((x) => x.label === 'California SDI')!;
-    expect([sdi.kind, +sdi.annual.toFixed(2), sdi.detail, sdi.note]).toEqual(['tax', 845, 'SDI 1.3% of all wages', PAYROLL_MAX_SHARE_NOTE]);
+    expect([sdi.kind, +sdi.annual.toFixed(2), sdi.detail, sdi.note]).toEqual(['tax', 845, 'SDI 1.3% of all wages', `${PAYROLL_MAX_SHARE_NOTE} ${STATE_RULES_NOTE}`]);
     const withheld = rows.filter((x) => x.kind === 'tax').reduce((t, x) => t + x.annual, 0);
     expect(withheld).toBeCloseTo(r.totalTax, 6);
     expect(rows.find((x) => x.kind === 'subtotal')!.label).toBe('Total taxes and deductions (est.)');
@@ -118,7 +119,7 @@ describe('in the paycheck calculator', () => {
     expect(label('TX')).not.toContain('Total taxes and deductions (est.)');
   });
 
-  it('leaves the home page reference case unchanged: $2,092.60 with no state', () => {
-    expect(calculatePaycheck({ ...base, stateCode: null }).netPerPeriod.toFixed(2)).toBe('2092.60');
+  it('leaves the home page reference case alone: $2,095.21 with no state', () => {
+    expect(calculatePaycheck({ ...base, stateCode: null }).netPerPeriod.toFixed(2)).toBe('2095.21');
   });
 });

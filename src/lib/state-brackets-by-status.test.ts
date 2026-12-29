@@ -156,6 +156,8 @@ describe('dependents note', async () => {
       mode: 'salary' as const, hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: 65_000,
       frequency: 'biweekly' as const, filingStatus: 'hoh' as const, stateCode: 'WV' as const,
     };
-    expect(buildPaycheckRows(input, calculatePaycheck(input)).find((r) => r.label === 'State income tax (WV)')!.note).toBe(DEPENDENTS_NOTE);
+    const note = buildPaycheckRows(input, calculatePaycheck(input)).find((r) => r.label === 'State income tax (WV)')!.note;
+    expect(note).toContain(DEPENDENTS_NOTE);
+    expect(note).toContain('Uses 2026 state rules until the state publishes 2027 figures.');
   });
 });

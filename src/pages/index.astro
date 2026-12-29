@@ -2,18 +2,18 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomePaycheckEstimate from '../components/HomePaycheckEstimate';
 import { formatUSD } from '../components/CurrencyInput';
-import { SOCIAL_SECURITY_WAGE_BASE_2026 } from '../lib/fica';
-import { STANDARD_DEDUCTION_2026, TAX_BRACKETS_2026 } from '../lib/marginal-rate';
+import { SOCIAL_SECURITY_WAGE_BASE_BY_YEAR } from '../lib/fica';
+import { STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR } from '../lib/marginal-rate';
 import { SCHEDULE_1A_TOOLS } from '../lib/schedule-1a-tools';
-import { SITE_TAX_YEAR } from '../lib/site';
+import { PAYCHECK_TAX_YEAR, SITE_TAX_YEAR } from '../lib/site';
 import { statePagePath, STATES, type TaxStructure } from '../lib/state-tax-data';
 
 // The parameters the estimate uses, read from the same constants as the engine.
-const rates = TAX_BRACKETS_2026.single.map((b) => b.rate * 100);
+const rates = TAX_BRACKETS_BY_YEAR[PAYCHECK_TAX_YEAR].single.map((b) => b.rate * 100);
 const facts = [
-  { label: 'Federal brackets', value: `${SITE_TAX_YEAR}, ${Math.min(...rates)}% to ${Math.max(...rates)}%` },
-  { label: 'Standard deduction (single)', value: formatUSD(STANDARD_DEDUCTION_2026.single) },
-  { label: 'Social Security wage base', value: formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026) },
+  { label: 'Federal brackets', value: `${PAYCHECK_TAX_YEAR}, ${Math.min(...rates)}% to ${Math.max(...rates)}%` },
+  { label: 'Standard deduction (single)', value: formatUSD(STANDARD_DEDUCTION_BY_YEAR[PAYCHECK_TAX_YEAR].single) },
+  { label: 'Social Security wage base', value: formatUSD(SOCIAL_SECURITY_WAGE_BASE_BY_YEAR[PAYCHECK_TAX_YEAR]) },
   { label: 'States covered', value: `${STATES.length - 1} and DC` },
 ];
 
@@ -54,8 +54,8 @@ const jsonLd = {
 ---
 
 <BaseLayout
-  title={`NetWageTax: Free ${SITE_TAX_YEAR} Paycheck Calculator and Workplace Tax Tools`}
-  description={`Free ${SITE_TAX_YEAR} paycheck calculator: see your take-home pay after federal income tax, Social Security, Medicare, and state tax. Plus tips and overtime deduction estimates, state income tax pages, and W-2 Box 12 codes.`}
+  title={`NetWageTax: Free ${PAYCHECK_TAX_YEAR} Paycheck Calculator and Workplace Tax Tools`}
+  description={`Free ${PAYCHECK_TAX_YEAR} paycheck calculator: see your take-home pay after federal income tax, Social Security, Medicare, and state tax. Plus tips and overtime deduction estimates, state income tax pages, and W-2 Box 12 codes.`}
 >
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
@@ -85,7 +85,7 @@ const jsonLd = {
       <div>
         <HomePaycheckEstimate client:load />
         <p class="mt-4 text-[15px] text-ink-2 lg:hidden">
-          {SITE_TAX_YEAR} federal brackets, FICA, and all {STATES.length - 1} states and DC. Your figures stay on this device.
+          {PAYCHECK_TAX_YEAR} federal brackets, FICA, and all {STATES.length - 1} states and DC. Your figures stay on this device.
         </p>
       </div>
     </div>

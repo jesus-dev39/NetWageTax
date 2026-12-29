@@ -16,6 +16,7 @@ import {
   BRACKETS_2027_PUBLISHED,
   BRACKETS_2027_SOURCES,
   CALCULATORS_TAX_YEAR,
+  PAYCHECK_TAX_YEAR,
   EXAMPLES,
   formatTaxBelow,
   HOH_TOP_NOTE,
@@ -148,7 +149,14 @@ const tdNum = `${td} num text-right`;
           change.
         </p>
         {
-          CALCULATORS_TAX_YEAR < 2027 ? (
+          CALCULATORS_TAX_YEAR < 2027 && PAYCHECK_TAX_YEAR >= 2027 ? (
+            <p>
+              Our <a href="/tools/paycheck-calculator/" class={linkClass}>paycheck calculator</a> uses these 2027 rules,
+              because paychecks follow the current year. The tax return calculators (tips and overtime, senior, and car
+              loan interest deductions) still use the {CALCULATORS_TAX_YEAR} rules, because the return you file in early
+              2027 covers {CALCULATORS_TAX_YEAR} income.
+            </p>
+          ) : CALCULATORS_TAX_YEAR < 2027 ? (
             <p>
               Our calculators still use the {CALCULATORS_TAX_YEAR} rules, because the return you file in early 2027 covers{' '}
               {CALCULATORS_TAX_YEAR} income. They switch to 2027 in January.
@@ -307,7 +315,7 @@ const tdNum = `${td} num text-right`;
         </div>
         <p class="mt-4 text-[15px] text-ink-2">
           Want your own figure for this year? The <a href="/tools/paycheck-calculator/" class={linkClass}>paycheck
-          calculator</a> works out your {CALCULATORS_TAX_YEAR} federal tax, Social Security, Medicare, and state tax.
+          calculator</a> works out your {PAYCHECK_TAX_YEAR} federal tax, Social Security, Medicare, and state tax.
         </p>
       </section>
 

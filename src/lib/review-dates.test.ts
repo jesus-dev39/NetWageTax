@@ -83,8 +83,8 @@ describe('rendered pages', () => {
   it('shows the new status strip and the methodology summary', async () => {
     const t = await render(Methodology, '/methodology/');
     const strip = statusStripText();
-    const expected = 'Tax year 2026 · Federal figures checked November 12, 2026 · How we calculate';
-    expect(`Tax year 2026 · ${strip.federal} ${strip.federalDate} · How we calculate`).toBe(expected);
+    const expected = '2027 paychecks · 2026 tax returns · Federal figures checked November 12, 2026 · How we calculate';
+    expect(`2027 paychecks · 2026 tax returns · ${strip.federal} ${strip.federalDate} · How we calculate`).toBe(expected);
     expect(t).toContain(expected);
     expect(t).not.toContain('Federal, FICA, and state rules last checked');
     expect(t).toContain('Federal figures checked November 12, 2026');

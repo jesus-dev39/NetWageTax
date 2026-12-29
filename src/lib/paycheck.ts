@@ -1,13 +1,13 @@
 /**
  * paycheck.ts
- * Motor del calculador de nómina (hourly / salary → take-home pay) para 2026.
+ * Motor del calculador de nómina (hourly / salary → take-home pay) para PAYCHECK_TAX_YEAR (site.ts).
  *
  * Estima la obligación anual y la reparte por periodo de pago:
- * - Federal: deducción estándar 2026 + tramos 2026 (marginal-rate.ts).
- * - FICA: Social Security 6.2% hasta la base salarial 2026, Medicare 1.45%
+ * - Federal: deducción estándar + tramos de PAYCHECK_TAX_YEAR (marginal-rate.ts).
+ * - FICA: Social Security 6.2% hasta la base salarial de ese año, Medicare 1.45%
  *   y Additional Medicare 0.9% sobre el umbral del estado civil (fica.ts).
  * - Estatal: state-tax-data.ts (tramos completos en los estados del motor,
- *   estimación simplificada en los demás).
+ *   estimación simplificada en los demás), con las reglas estatales de SITE_TAX_YEAR.
  * - Descuentos estatales de nómina (SDI, PFML...): state-payroll-deductions.ts. Son
  *   post-tax: se restan del neto sin cambiar la base de ningún impuesto.
  *
@@ -15,8 +15,9 @@
  * W-4, impuestos locales ni la deducción OBBBA de horas extra.
  */
 
-import { estimateAdditionalMedicare, MEDICARE_RATE, SOCIAL_SECURITY_RATE, SOCIAL_SECURITY_WAGE_BASE_2026 } from './fica';
-import { computeFederalIncomeTax, getMarginalRate, STANDARD_DEDUCTION_2026 } from './marginal-rate';
+import { estimateAdditionalMedicare, MEDICARE_RATE, SOCIAL_SECURITY_RATE, SOCIAL_SECURITY_WAGE_BASE_BY_YEAR } from './fica';
+import { computeFederalIncomeTax, getMarginalRate, STANDARD_DEDUCTION_BY_YEAR } from './marginal-rate';
+import { PAYCHECK_TAX_YEAR } from './site';
 import { statePayrollDeductions, type StatePayrollDeductions } from './state-payroll-deductions';
 import { calculateStateIncomeTax, type StateCode } from './state-tax-data';
 
@@ -131,11 +132,11 @@ export function calculatePaycheck(input: PaycheckInput): PaycheckResult {
   }
   const grossAnnual = regularPay + overtimePay;
 
-  const standardDeduction = STANDARD_DEDUCTION_2026[input.filingStatus];
+  const standardDeduction = STANDARD_DEDUCTION_BY_YEAR[PAYCHECK_TAX_YEAR][input.filingStatus];
   const taxableIncome = Math.max(0, grossAnnual - standardDeduction);
-  const federalTax = computeFederalIncomeTax(taxableIncome, input.filingStatus);
+  const federalTax = computeFederalIncomeTax(taxableIncome, input.filingStatus, PAYCHECK_TAX_YEAR);
 
-  const socialSecurity = Math.min(grossAnnual, SOCIAL_SECURITY_WAGE_BASE_2026) * SOCIAL_SECURITY_RATE;
+  const socialSecurity = Math.min(grossAnnual, SOCIAL_SECURITY_WAGE_BASE_BY_YEAR[PAYCHECK_TAX_YEAR]) * SOCIAL_SECURITY_RATE;
   const additionalMedicare = estimateAdditionalMedicare(grossAnnual, input.filingStatus);
   const medicare = grossAnnual * MEDICARE_RATE + additionalMedicare;
 
@@ -153,7 +154,7 @@ export function calculatePaycheck(input: PaycheckInput): PaycheckResult {
     grossAnnual,
     standardDeduction,
     taxableIncome,
-    marginalRate: taxableIncome > 0 ? getMarginalRate(taxableIncome, input.filingStatus) : 0,
+    marginalRate: taxableIncome > 0 ? getMarginalRate(taxableIncome, input.filingStatus, PAYCHECK_TAX_YEAR) : 0,
     federalTax,
     socialSecurity,
     medicare,

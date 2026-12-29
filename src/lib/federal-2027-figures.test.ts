@@ -80,12 +80,12 @@ describe('the site still calculates 2026', () => {
 });
 
 describe('the four reference cases of docs/MAINTENANCE.md don’t change', () => {
-  it('1. home page: $2,092.60 per biweekly paycheck', () => {
+  it('1. home page: $2,095.21 per biweekly paycheck (2027 federal figures since January 2027)', () => {
     const r = calculatePaycheck({
       mode: 'salary', hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: 65_000,
       frequency: 'biweekly', filingStatus: 'single', stateCode: null,
     });
-    expect(r.netPerPeriod.toFixed(2)).toBe('2092.60');
+    expect(r.netPerPeriod.toFixed(2)).toBe('2095.21');
   });
 
   it('2. tips: $960 of federal tax saved on $8,000 of tips at $52,000', () => {

@@ -6,18 +6,25 @@
 
 import { formatUSD, formatUSDCents } from '../components/CurrencyInput';
 import { referenceFor } from './deduction-summary';
-import { ADDITIONAL_MEDICARE_THRESHOLD, SOCIAL_SECURITY_WAGE_BASE_2026 } from './fica';
+import { ADDITIONAL_MEDICARE_THRESHOLD, SOCIAL_SECURITY_WAGE_BASE_BY_YEAR } from './fica';
+import { PAYCHECK_TAX_YEAR, STATE_RULES_NOTE } from './site';
 import { PAY_FREQUENCIES, PAYCHECK_FILING_STATUSES, type PaycheckInput, type PaycheckResult } from './paycheck';
 import { dependentsNote, formatStateRate, singleRatesWarning, STATES_BY_CODE, stateTaxMethod } from './state-tax-data';
 
-export const PAYCHECK_TAX_YEAR = 2026;
-export const PAYCHECK_DOCX_FILENAME = 'NetWageTax_2026_Paycheck_Estimate.docx';
+export { PAYCHECK_TAX_YEAR };
+export const PAYCHECK_DOCX_FILENAME = `NetWageTax_${PAYCHECK_TAX_YEAR}_Paycheck_Estimate.docx`;
+
+/** Joins optional notes into one line; undefined when there are none. */
+function joinNotes(...notes: (string | undefined)[]): string | undefined {
+  const kept = notes.filter(Boolean);
+  return kept.length ? kept.join(' ') : undefined;
+}
 
 export const PAYCHECK_NOT_A_PAYSTUB = 'Estimate only. Not a pay stub, earnings statement, or proof of income.';
 
 export const PAYCHECK_DISCLAIMER =
   'NetWageTax is an independent calculation tool and is not affiliated with the IRS, any employer, or any payroll provider. ' +
-  'This estimate is generated from figures you entered and assumes 2026 federal brackets with the standard deduction, no pre-tax ' +
+  `This estimate is generated from figures you entered and assumes ${PAYCHECK_TAX_YEAR} federal brackets with the standard deduction, no pre-tax ` +
   'deductions (401(k), health insurance, HSA), no local income taxes, and standard Form W-4 withholding. Your actual paycheck ' +
   'will differ. It is educational information, not tax, legal, or financial advice.';
 
@@ -90,7 +97,7 @@ export function buildPaycheckRows(input: PaycheckInput, r: PaycheckResult): Payc
       'tax',
       `${PAYCHECK_TAX_YEAR} brackets · ${formatUSD(r.standardDeduction)} standard deduction · ${pct(r.marginalRate)} marginal rate`,
     ),
-    row('Social Security', r.socialSecurity, 'tax', `6.2% of wages up to ${formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026)}`),
+    row('Social Security', r.socialSecurity, 'tax', `6.2% of wages up to ${formatUSD(SOCIAL_SECURITY_WAGE_BASE_BY_YEAR[PAYCHECK_TAX_YEAR])}`),
     row(
       'Medicare',
       r.medicare,
@@ -107,13 +114,13 @@ export function buildPaycheckRows(input: PaycheckInput, r: PaycheckResult): Payc
           : 'No state selected',
       ),
       warning: singleRatesWarning(input.stateCode, input.filingStatus),
-      note: dependentsNote(input.stateCode, input.filingStatus),
+      note: joinNotes(state ? STATE_RULES_NOTE : undefined, dependentsNote(input.stateCode, input.filingStatus)),
     },
     ...(r.statePayroll
       ? [
           {
             ...row(r.statePayroll.label, r.statePayroll.total, 'tax', r.statePayroll.lines.map((l) => l.detail).join(' · ')),
-            note: r.statePayroll.note,
+            note: joinNotes(r.statePayroll.note, STATE_RULES_NOTE),
           },
         ]
       : []),

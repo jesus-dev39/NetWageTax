@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PAYCHECK_TAX_YEAR, STATE_RULES_NOTE } from '../lib/site';
 import { calculatePaycheck, hasErrors, validateHourlyFields, type PayFrequency, type PaycheckFilingStatus, type PaycheckInput, type PayMode } from '../lib/paycheck';
 import { toPaycheckSearchParams } from '../lib/paycheck-url';
 import { singleRatesWarning, STATES, STATES_BY_CODE, type StateCode } from '../lib/state-tax-data';
@@ -202,7 +203,10 @@ export default function HomePaycheckEstimate() {
         >
           See the full breakdown
         </a>
-        <p className="mt-3 text-sm text-ink-2">Assumes the standard deduction and no 401(k) or health insurance deductions.</p>
+        <p className="mt-3 text-sm text-ink-2">
+          {PAYCHECK_TAX_YEAR} federal figures. Assumes the standard deduction and no 401(k) or health insurance deductions.
+          {state && STATE_RULES_NOTE ? ` State: ${STATE_RULES_NOTE.charAt(0).toLowerCase()}${STATE_RULES_NOTE.slice(1)}` : ''}
+        </p>
       </div>
     </div>
   );

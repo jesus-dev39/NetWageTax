@@ -24,10 +24,15 @@ export const SOCIAL_SECURITY_WAGE_BASE_2026 = 184_500;
 
 /**
  * Base salarial máxima de Social Security para 2027 (SSA, anuncio del 14 de
- * octubre de 2026: https://www.ssa.gov/oact/cola/cbb.html). No se usa hasta
- * que la web pase a 2027 (SITE_TAX_YEAR).
+ * octubre de 2026: https://www.ssa.gov/oact/cola/cbb.html). La usa la calculadora
+ * de nómina (PAYCHECK_TAX_YEAR = 2027).
  */
 export const SOCIAL_SECURITY_WAGE_BASE_2027 = 192_300;
+
+export const SOCIAL_SECURITY_WAGE_BASE_BY_YEAR: Record<2026 | 2027, number> = {
+  2026: SOCIAL_SECURITY_WAGE_BASE_2026,
+  2027: SOCIAL_SECURITY_WAGE_BASE_2027,
+};
 
 export interface FicaEstimate {
   socialSecurity: number;

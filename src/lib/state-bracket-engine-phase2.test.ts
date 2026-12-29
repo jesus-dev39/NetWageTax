@@ -111,12 +111,13 @@ describe('Oregon federal tax subtraction', () => {
     expect(stateTaxBreakdown(123_000, 'OR', 'single', { agi: 128_000, federalTax: 20_000 })!.federalTaxSubtracted).toBe(7_000);
   });
 
-  it('matches the paycheck calculator, whose federal tax is the same model', () => {
+  it('in the paycheck calculator, subtracts the 2026 federal tax (Oregon 2026 rules) while the paycheck shows 2027 federal tax', () => {
     const r = calculatePaycheck({
       mode: 'salary', hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: 65_000,
       frequency: 'biweekly', filingStatus: 'single', stateCode: 'OR',
     });
-    expect(r.federalTax).toBe(5_620);
+    // The paycheck's own federal line is 2027 ($5,552); Oregon's 2026 return subtracts the 2026 federal tax ($5,620).
+    expect(r.federalTax).toBe(5_552);
     expect(r.stateTax).toBeCloseTo(4_359.125, 2);
   });
 });

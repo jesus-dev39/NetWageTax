@@ -30,15 +30,16 @@ publish the next year's numbers, and all states every January.
         2026-35 doesn't adjust them, and §§224(b), 225(b), 151(d)(5)(C) and 163(h)(4)(C) set fixed
         amounts with no inflation clause (checked November 12, 2026). `obbba-params.ts` already maps
         2027 to the same parameters.
-  - [ ] **Switch the site to 2027 (January 2027).** Set `SITE_TAX_YEAR` to 2027 and point the
-        calculation at the `_2027` constants (brackets, standard deduction, age addition, Social
-        Security wage base), update the header comment of `marginal-rate.ts` to Rev. Proc. 2026-35,
-        then recalculate the four reference cases (MAINTENANCE.md, section 2.4) and update them and the
-        tests. Then reread `/guides/2027-tax-brackets/` (its "still calculates 2026" sentences switch on
-        `SITE_TAX_YEAR` by themselves) and the 2027 sentence in the "How often we review the data"
-        section of `/methodology/`. Before that, download rp-26-35.pdf again (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf)
-        and check whether the IRS has corrected two things: the start of the head of household 37%
-        bracket ($661,350 against $661,375 for single; the two were equal in 2025 and 2026) and the
+  - [x] **Paycheck calculator on 2027 (prepared 2026-12-29, publish on January 1, 2027).**
+        `PAYCHECK_TAX_YEAR = 2027` in `site.ts`: 2027 brackets, standard deduction and Social Security
+        wage base in the paycheck calculator and the home page estimate (reference case 1 is now
+        $2,095.21). State income tax and state payroll deductions keep the 2026 state rules, with
+        `STATE_RULES_NOTE` next to them. The tax return tools stay on 2026 (MAINTENANCE.md, section 3.0).
+  - [ ] **Tax return tools and state pages to 2027 (end of April 2027).** Set `SITE_TAX_YEAR` to 2027
+        once the 2027 state rules and Schedule 1-A parameters are in. Before that, download rp-26-35.pdf
+        again (https://www.irs.gov/pub/irs-drop/rp-26-35.pdf) and check whether the IRS has corrected two
+        things: the start of the head of household 37% bracket ($661,350 against $661,375 for single; the
+        two were equal in 2025 and 2026; still $661,350 in secondary sources on 2026-12-29) and the
         "[Release Date, 2026]" placeholder in section 1. If the HoH figure changes, update
         `TAX_BRACKETS_2027.hoh` and `federal-2027-figures.test.ts`.
 - [ ] **New York: switch the bracket source (Dec 2026–Jan 2027).** Once the 2026 Form IT-201

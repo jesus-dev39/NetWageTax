@@ -4,10 +4,17 @@ import AdSlot from '../../components/AdSlot';
 import FaqList from '../../components/FaqList.astro';
 import PageHeader from '../../components/PageHeader.astro';
 import PaycheckCalculatorApp from '../../components/PaycheckCalculatorApp';
+import { formatUSD } from '../../components/CurrencyInput';
+import { SOCIAL_SECURITY_WAGE_BASE_BY_YEAR } from '../../lib/fica';
+import { STANDARD_DEDUCTION_BY_YEAR } from '../../lib/marginal-rate';
+import { PAYCHECK_TAX_YEAR as Y, SITE_TAX_YEAR } from '../../lib/site';
 
-const title = '2026 Hourly & Salary Paycheck Calculator: Take-Home Pay After Taxes';
+const sd = STANDARD_DEDUCTION_BY_YEAR[Y];
+const ssBase = formatUSD(SOCIAL_SECURITY_WAGE_BASE_BY_YEAR[Y]);
+
+const title = `${Y} Hourly & Salary Paycheck Calculator: Take-Home Pay After Taxes`;
 const description =
-  'Free 2026 paycheck calculator for hourly and salaried workers. See your take-home pay per paycheck after federal income tax, Social Security, Medicare, and state tax, with overtime at 1.5× and all 50 states.';
+  `Free ${Y} paycheck calculator for hourly and salaried workers. See your take-home pay per paycheck after federal income tax, Social Security, Medicare, and state tax, with overtime at 1.5× and all 50 states.`;
 
 // Plain-text answers so they can be reused verbatim in FAQPage structured data.
 const faqs = [
@@ -15,16 +22,26 @@ const faqs = [
     question: 'How is take-home pay calculated?',
     answer: [
       'Take-home pay is your gross pay minus federal income tax, Social Security, Medicare, and any state income tax. This calculator annualizes your pay (hourly rate × hours × 52 weeks, plus overtime at 1.5×), estimates each tax for the full year, and divides by the number of paychecks.',
-      'Federal income tax uses the 2026 standard deduction ($16,100 single, $32,200 married filing jointly, $24,150 head of household) and the 2026 brackets from 10% to 37%. Only the income in each bracket is taxed at that bracket’s rate, so your effective rate is always lower than your top bracket.',
+      `Federal income tax uses the ${Y} standard deduction (${formatUSD(sd.single)} single, ${formatUSD(sd.mfj)} married filing jointly, ${formatUSD(sd.hoh)} head of household) and the ${Y} brackets from 10% to 37%. Only the income in each bracket is taxed at that bracket’s rate, so your effective rate is always lower than your top bracket.`,
     ],
   },
   {
-    question: 'What are the 2026 Social Security and Medicare rates?',
+    question: `What are the ${Y} Social Security and Medicare rates?`,
     answer: [
-      'Employees pay 6.2% Social Security tax on wages up to the 2026 wage base of $184,500, and 1.45% Medicare tax on all wages. Your employer pays a matching amount.',
+      `Employees pay 6.2% Social Security tax on wages up to the ${Y} wage base of ${ssBase}, and 1.45% Medicare tax on all wages. Your employer pays a matching amount.`,
       'An additional 0.9% Medicare tax applies to wages above $200,000 for single and head of household filers ($250,000 for married filing jointly). Employers start withholding it once your wages pass $200,000, regardless of filing status, and any difference is settled on your tax return.',
     ],
   },
+  ...(Y > SITE_TAX_YEAR
+    ? [
+        {
+          question: `Does this calculator use ${Y} state tax rates?`,
+          answer: [
+            `Federal income tax and Social Security use the ${Y} figures. State income tax and state payroll deductions use each state’s ${SITE_TAX_YEAR} rules until the state publishes its ${Y} brackets and rates, which most states do between December and February. We update each state as its official figures come out.`,
+          ],
+        },
+      ]
+    : []),
   {
     question: 'What is the difference between biweekly and semimonthly pay?',
     answer: [
@@ -43,7 +60,7 @@ const faqs = [
     question: 'Why might my actual paycheck be different?',
     answer: [
       'Real paychecks usually include pre-tax deductions such as 401(k) contributions, health insurance premiums, and HSA contributions, which lower your taxable wages. Your Form W-4 choices (dependents, other income, extra withholding) also change federal withholding.',
-      'Bonuses are often withheld at a flat 22% federal rate, some cities and counties add local income taxes, and a few states charge disability insurance on wages. Treat this calculator as an estimate and compare it with your pay stub.',
+      'Bonuses are often withheld at a flat 22% federal rate, and some cities and counties add local income taxes, which this calculator leaves out. State disability and paid leave deductions (such as California SDI) are included at the maximum employee share. Treat this calculator as an estimate and compare it with your pay stub.',
     ],
   },
 ];
@@ -74,7 +91,7 @@ const jsonLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 
   <PageHeader
-    title="2026 paycheck calculator for hourly and salaried pay"
+    title={`${Y} paycheck calculator for hourly and salaried pay`}
     lead="See what lands in your bank account each payday after federal income tax, Social Security, Medicare, and state tax."
     breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Paycheck calculator' }]}
   />
@@ -103,7 +120,7 @@ const jsonLd = {
         <p class="mt-8 text-[15px] text-ink-2">
           This calculator provides educational estimates, not tax or payroll advice. For your exact withholding, see IRS
           Publication 15-T and your employer’s payroll department. Have tips or overtime?{' '}
-          <a href="/tools/obbba-tax-calculator/" class="text-link underline underline-offset-[3px]">Estimate your 2026 tips and overtime deduction</a>.
+          <a href="/tools/obbba-tax-calculator/" class="text-link underline underline-offset-[3px]">Estimate your {SITE_TAX_YEAR} tips and overtime deduction</a>.
         </p>
       </div>
     </div>

@@ -5,6 +5,7 @@ import TaxCalculatorApp from '../../components/TaxCalculatorApp';
 import AdSlot from '../../components/AdSlot';
 import FaqList from '../../components/FaqList.astro';
 import PageHeader from '../../components/PageHeader.astro';
+import { PAYCHECK_TAX_YEAR, RETURN_YEAR_LABEL, SITE_TAX_YEAR } from '../../lib/site';
 import RelatedDeductions from '../../components/RelatedDeductions.astro';
 import { TIPS_OVERTIME_GUIDE_PATH } from '../../lib/state-tips-overtime';
 
@@ -85,7 +86,9 @@ const faqSchema = {
     title="2026 no tax on tips and overtime calculator"
     lead="See how much of your tips and overtime you may be able to deduct from your federal taxable income under the One Big Beautiful Bill Act (OBBBA), including the caps and the income phase-out."
     breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Tips and overtime calculator' }]}
-  />
+  >
+    {PAYCHECK_TAX_YEAR > SITE_TAX_YEAR && <p class="mt-3 font-semibold text-ink">{RETURN_YEAR_LABEL}</p>}
+  </PageHeader>
 
   <div class="container-page flex flex-col gap-12 py-10">
     <!--

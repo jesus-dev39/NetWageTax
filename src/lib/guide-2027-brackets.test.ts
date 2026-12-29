@@ -143,10 +143,11 @@ describe('the rendered page', () => {
     }
   });
 
-  it('has the head of household note, the release date, and that the site still calculates 2026', () => {
+  it('has the head of household note, the release date, and which calculators use 2027', () => {
     expect(text).toContain('at $661,350 for heads of household and at $661,375 for single filers. In 2026 both started at $640,600.');
     expect(text).toContain('November 5, 2026');
-    expect(text).toContain('Our calculators still use the 2026 rules');
+    expect(text).toContain('paycheck calculator uses these 2027 rules');
+    expect(text).toContain('still use the 2026 rules, because the return you file in early 2027 covers 2026 income');
   });
 
   it('has Article, FAQPage, and BreadcrumbList data matching the visible FAQ', () => {

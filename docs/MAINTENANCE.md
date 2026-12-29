@@ -248,13 +248,16 @@ y tienes que verificar el resultado nuevo a mano). Los tests (`npm test`) ya cub
 `npm run check:ref` los comprueba en la web real (sección 2.3). Abajo están los pasos por si
 quieres repetirlos a mano.
 
-**1. Portada: $2,092.60.** La estimación de la portada viene rellenada con un salario de $65,000,
-pago cada dos semanas (*biweekly*), *Single* y sin estado. Debe mostrar **Take-home per paycheck
-$2,092.60**. Como la cifra viene en el HTML, se comprueba con un comando:
+**1. Portada: $2,095.21 (desde enero de 2027; con las cifras de 2026 eran $2,092.60).** La
+estimación de la portada viene rellenada con un salario de $65,000, pago cada dos semanas
+(*biweekly*), *Single* y sin estado. Debe mostrar **Take-home per paycheck $2,095.21**. Cuenta:
+impuesto federal de 2027 sobre $65,000 − $16,600 = $48,400 → $1,280 + 12% × $35,600 = $5,552;
+Social Security $4,030; Medicare $942.50; neto $54,475.50 ÷ 26. Como la cifra viene en el HTML, se
+comprueba con un comando:
 
 ```sh
-curl -s https://netwagetax.com/ | grep -o '\$2,092\.60' | head -1
-# $2,092.60
+curl -s https://netwagetax.com/ | grep -o '\$2,095\.21' | head -1
+# $2,095.21
 ```
 
 **2. Propinas con Georgia: $960.** Abre
@@ -295,11 +298,30 @@ consola del navegador (F12 → *Console*) no muestra errores en rojo.
 Cada año hay que poner al día las cifras. Hazlo todo en una rama (sección 2.1) y publica solo cuando
 `npm test`, `npm run build` y `npx astro check` estén en verde.
 
-> **Antes de empezar:** los nombres de varias constantes llevan el año (`TAX_BRACKETS_2026`,
-> `STANDARD_DEDUCTION_2026`, `SOCIAL_SECURITY_WAGE_BASE_2026`...). Al pasar a 2027, cambia los
-> valores **y** renombra la constante con *Rename Symbol* de VS Code (clic derecho en el nombre →
-> *Rename Symbol*, o `F2`). Así se actualizan a la vez todos los archivos que la usan. No la
-> renombres buscando y reemplazando texto a mano.
+> **Antes de empezar:** las cifras federales y de FICA se guardan **por año** y no se renombran:
+> `TAX_BRACKETS_2026` y `TAX_BRACKETS_2027`, `STANDARD_DEDUCTION_2026` y `_2027`,
+> `SOCIAL_SECURITY_WAGE_BASE_2026` y `_2027`, reunidas en `TAX_BRACKETS_BY_YEAR`,
+> `STANDARD_DEDUCTION_BY_YEAR` y `SOCIAL_SECURITY_WAGE_BASE_BY_YEAR`. Para un año nuevo se **añade**
+> la constante `_2028` y su entrada en la tabla `_BY_YEAR`; las de años anteriores se dejan.
+
+### 3.0 Dos años a la vez: nómina y declaración
+
+La web usa dos años, definidos en `src/lib/site.ts`:
+
+| Constante | Qué usa ese año | Cuándo cambia |
+| :-- | :-- | :-- |
+| `PAYCHECK_TAX_YEAR` | Calculadora de nómina y estimación de la portada (tramos federales, deducción estándar y base de la Social Security) | **1 de enero**: las nóminas siguen el año en curso |
+| `SITE_TAX_YEAR` | Calculadoras de la declaración (propinas y horas extra, mayores de 65, coche), páginas de estado y reglas estatales | **Al acabar la temporada de declaraciones (finales de abril)**: hasta entonces la gente presenta la declaración del año anterior |
+
+Mientras `PAYCHECK_TAX_YEAR` va un año por delante:
+
+- La franja de arriba dice "2027 paychecks · 2026 tax returns".
+- Las tres calculadoras de la declaración muestran "For your 2026 tax return, filed in 2027." bajo el título (`RETURN_YEAR_LABEL`).
+- La nómina calcula el impuesto estatal y los descuentos estatales con las reglas estatales de `SITE_TAX_YEAR`, y lo avisa junto a la fila (`STATE_RULES_NOTE`) y en una pregunta frecuente. Oregón resta el impuesto federal del mismo año que sus reglas (2026).
+
+**En enero:** sube `PAYCHECK_TAX_YEAR`, comprueba que existen las cifras federales y de FICA de ese año (secciones 3.1 y 3.2) y actualiza el caso de referencia 1 (sección 2.4), `HOME_REFERENCE` en `scripts/check-production.sh` y el caso 1 de `scripts/check-reference-cases.mjs`.
+
+**A finales de abril:** sube `SITE_TAX_YEAR`. Antes, las reglas estatales y los parámetros de Schedule 1-A de ese año tienen que estar puestos (secciones 3.3 y 3.4). Los avisos de arriba desaparecen solos cuando los dos años coinciden.
 
 ### 3.1 Cifras federales: tramos y deducción estándar
 
@@ -335,19 +357,12 @@ Actualiza también el comentario de cabecera del archivo con el número de la Re
 pensiones (*COLA*). La página oficial es <https://www.ssa.gov/oact/cola/cbb.html>. Para 2026 es
 $184,500; para 2027, $192,300 (anuncio del 14 de octubre de 2026).
 
-**Archivo:** `src/lib/fica.ts` → constante `SOCIAL_SECURITY_WAGE_BASE_2026`.
+**Archivo:** `src/lib/fica.ts` → constantes `SOCIAL_SECURITY_WAGE_BASE_2026`, `SOCIAL_SECURITY_WAGE_BASE_2027` y la tabla `SOCIAL_SECURITY_WAGE_BASE_BY_YEAR`.
 
-La cifra se publica en octubre, pero la web sigue mostrando el año en curso hasta que se cambia
-`SITE_TAX_YEAR`. Por eso se hace en dos momentos:
-
-1. **Cuando la SSA la anuncia (octubre):** **no** toques la constante de 2026, que es la que usa la
-   web. Añade debajo una nueva, `SOCIAL_SECURITY_WAGE_BASE_2027`, con su comentario (fuente, fecha
-   del anuncio y la nota de que aún no se usa), y márcalo como hecho en `docs/PENDING-UPDATES.md`.
-   Los tests no cambian, porque nada usa todavía la constante nueva.
-2. **Cuando la web pasa a 2027:** borra la línea de `SOCIAL_SECURITY_WAGE_BASE_2027`, pon su valor
-   en `SOCIAL_SECURITY_WAGE_BASE_2026` y renombra esta a `..._2027` con *Rename Symbol* (`F2`), como
-   dice el aviso del principio de esta sección. Si renombras sin borrar antes la otra, habrá dos
-   constantes con el mismo nombre y el build fallará.
+**Cuando la SSA la anuncia (octubre):** añade la constante del año siguiente (por ejemplo
+`SOCIAL_SECURITY_WAGE_BASE_2028`) con su comentario (fuente y fecha del anuncio) y su entrada en
+`SOCIAL_SECURITY_WAGE_BASE_BY_YEAR`. No cambia nada en la web hasta que `PAYCHECK_TAX_YEAR` pase a
+ese año en enero (sección 3.0).
 
 Lo demás de ese archivo lo fija la ley y no cambia con la inflación: `SOCIAL_SECURITY_RATE` (6.2%),
 `MEDICARE_RATE` (1.45%), `ADDITIONAL_MEDICARE_RATE` (0.9%) y `ADDITIONAL_MEDICARE_THRESHOLD`
@@ -665,16 +680,16 @@ demás se repiten cada año. Marca cada tarea en `docs/PENDING-UPDATES.md` cuand
 | Mes | Qué revisar |
 | :-- | :-- |
 | **Todos los meses** | Search Console (errores de indexación y páginas que pierden posiciones). Comprobaciones de producción de la sección 2.3. AdSense: que no haya avisos de política ni de `ads.txt` |
-| **Enero** | **Descuentos estatales de nómina** (sección 3.4.2): tipos, topes y máximos de SDI, PFML, TDI, WA Cares y desempleo del trabajador de los 15 estados, y Maryland a partir de 2027. **Revisión completa de los estados** (hacia el 15): tipos, `exemptAmount`, `estimateRate`, `bracketRange`, notas, impuestos locales, tablas de tramos y `sourceUrl` de los 50 estados + DC. **Guía de propinas y horas extra:** revisa la categoría, el detalle, la fuente y la fecha de cada estado, sobre todo los marcados como *inferred* (AR, CT, IL, KS, LA, OH, OK, UT, WI, WV). Actualiza `STATE_TAX_DATA_AS_OF`, mueve cada estado revisado al grupo de su fecha en `STATE_REVIEWS`, cambia `NEXT_FULL_STATE_REVIEW` (`review-dates.ts`) a la siguiente revisión completa y actualiza las fechas `checked`. Decide si cambias `SITE_TAX_YEAR` al año nuevo. **(solo 2026–2027)** Vermont: tramos y deducción estándar de 2026 (`BRACKETS.VT`). Carolina del Sur: tramo de 2027 indexado (`BRACKETS.SC`). Georgia: confirma el tipo de 2027 (4.865% o 4.99%) y si la deducción estándar sube a $15,375 |
+| **Enero** | **Descuentos estatales de nómina** (sección 3.4.2): tipos, topes y máximos de SDI, PFML, TDI, WA Cares y desempleo del trabajador de los 15 estados, y Maryland a partir de 2027. **Revisión completa de los estados** (hacia el 15): tipos, `exemptAmount`, `estimateRate`, `bracketRange`, notas, impuestos locales, tablas de tramos y `sourceUrl` de los 50 estados + DC. **Guía de propinas y horas extra:** revisa la categoría, el detalle, la fuente y la fecha de cada estado, sobre todo los marcados como *inferred* (AR, CT, IL, KS, LA, OH, OK, UT, WI, WV). Actualiza `STATE_TAX_DATA_AS_OF`, mueve cada estado revisado al grupo de su fecha en `STATE_REVIEWS`, cambia `NEXT_FULL_STATE_REVIEW` (`review-dates.ts`) a la siguiente revisión completa y actualiza las fechas `checked`. El día 1, sube `PAYCHECK_TAX_YEAR` al año nuevo (sección 3.0); `SITE_TAX_YEAR` se queda hasta finales de abril. **(solo 2026–2027)** Vermont: tramos y deducción estándar de 2026 (`BRACKETS.VT`). Carolina del Sur: tramo de 2027 indexado (`BRACKETS.SC`). Georgia: confirma el tipo de 2027 (4.865% o 4.99%) y si la deducción estándar sube a $15,375 |
 | **Febrero** | Formularios estatales definitivos del año anterior: confirma las cifras que se basaban en borradores. **(solo 2026–2027)** Schedule 1-A definitivo de 2026 y sus instrucciones: revisa las calculadoras de mayores y de coche y retira `SCHEDULE_1A_DRAFT_NOTICE` |
-| **Marzo–abril** | Temporada de declaraciones: es cuando más visitas hay; vigila que todo funcione. Algunos estados publican sus tipos del año (Michigan publicó el de 2026 el 15 de abril) |
+| **Marzo–abril** | Temporada de declaraciones: es cuando más visitas hay; vigila que todo funcione. **A finales de abril**, sube `SITE_TAX_YEAR` (sección 3.0), con las reglas estatales y de Schedule 1-A del año nuevo ya puestas. Algunos estados publican sus tipos del año (Michigan publicó el de 2026 el 15 de abril) |
 | **Mayo–junio** | Terminan las sesiones legislativas de muchos estados: busca leyes nuevas que cambien tipos o la deducción de propinas y horas extra (en 2026, Arizona firmó HB 4168 el 13 de junio) |
 | **Julio** | Leyes que entran en vigor a mitad de año. Actualiza el texto de `STATE_TAX_DATA_AS_OF` ("laws enacted through mid-…") |
 | **Agosto** | Algunos estados revisan sus tablas de retención (Maine publicó las suyas en agosto de 2026): comprueba las deducciones que salían de ellas |
 | **Septiembre** | Repaso tranquilo de `docs/PENDING-UPDATES.md`: cierra lo pendiente antes de la temporada de otoño |
 | **Octubre** | **IRS:** atento a la Rev. Proc. con los tramos y la deducción estándar del año siguiente (sección 3.1). Sale en octubre o noviembre: la de 2026 salió el 9 de octubre de 2025. **SSA:** base de la Social Security del año siguiente (sección 3.2). Revisión de los estados progresivos (`GRAD`) contra fuentes oficiales, añadiendo un `rateSource` a cada uno |
-| **Noviembre** | **IRS:** si la Rev. Proc. no salió en octubre, sale ahora (sección 3.1). Cuando la tengas, actualiza también Oregon, que depende del impuesto federal (sección 3.4.1). Prepara la actualización en una rama, pero no cambies `SITE_TAX_YEAR` todavía. **(solo 2026)** Oregón: resultado del referéndum sobre SB 1507 (deducción del coche en el impuesto estatal) |
-| **Diciembre** | Instrucciones de los formularios estatales del año nuevo. **(solo 2026–2027)** Nueva York: cambia `bracketsSource` a las instrucciones del IT-201. DC: instrucciones del D-40 de 2026, para saber si sigue la deducción de propinas y horas extra (`TIPS_OVERTIME_RULES.DC`). California: tramos de 2026 en `BRACKETS.CA` cuando los publique la FTB. Alabama: aclarar si el tope de $1,000 de horas extra es por persona en declaración conjunta |
+| **Noviembre** | **IRS:** si la Rev. Proc. no salió en octubre, sale ahora (sección 3.1). Cuando la tengas, actualiza también Oregon, que depende del impuesto federal (sección 3.4.1). Añade las cifras del año siguiente, pero no cambies `PAYCHECK_TAX_YEAR` hasta el 1 de enero. **(solo 2026)** Oregón: resultado del referéndum sobre SB 1507 (deducción del coche en el impuesto estatal) |
+| **Diciembre** | Instrucciones de los formularios estatales del año nuevo. **(solo 2026–2027)** Nueva York: cambia `bracketsSource` a las instrucciones del IT-201. DC: instrucciones del D-40 de 2026, para saber si sigue la deducción de propinas y horas extra (`TIPS_OVERTIME_RULES.DC`). California: umbrales de 2026 de la reducción del crédito personal cuando la FTB publique las cifras completas (los tramos, la deducción y el crédito ya están desde el 29-12-2026). Alabama: aclarar si el tope de $1,000 de horas extra es por persona en declaración conjunta |
 
 ---
 

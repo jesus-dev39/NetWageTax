@@ -192,11 +192,12 @@ describe('hourly field checks', () => {
 });
 
 describe('reference case 1 of docs/MAINTENANCE.md (home page estimate)', () => {
-  it('still takes home $2,092.60 per biweekly paycheck on a $65,000 single salary with no state', () => {
+  it('takes home $2,095.21 per biweekly paycheck on a $65,000 single salary with no state (2027; $2,092.60 in 2026)', () => {
     const r = calculatePaycheck({
       mode: 'salary', hourlyRate: 0, hoursPerWeek: 40, overtimeHoursPerWeek: 0, annualSalary: 65_000,
       frequency: 'biweekly', filingStatus: 'single', stateCode: null,
     });
-    expect(r.netPerPeriod.toFixed(2)).toBe('2092.60');
+    // 2027: federal ($65,000 − $16,600 = $48,400 → $1,280 + 12% × $35,600 = $5,552), SS $4,030, Medicare $942.50.
+    expect(r.netPerPeriod.toFixed(2)).toBe('2095.21');
   });
 });

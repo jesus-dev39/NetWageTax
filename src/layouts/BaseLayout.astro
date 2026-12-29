@@ -2,7 +2,7 @@
 import '@fontsource-variable/public-sans';
 import '../styles/global.css';
 import Logo from '../components/Logo';
-import { ADSENSE_CLIENT, GOOGLE_SITE_VERIFICATION, SITE_TAX_YEAR } from '../lib/site';
+import { ADSENSE_CLIENT, GOOGLE_SITE_VERIFICATION, PAYCHECK_TAX_YEAR, SITE_TAX_YEAR } from '../lib/site';
 import { FEDERAL_INCOME_TAX_CHECKED, statusStripText } from '../lib/review-dates';
 import { SITE_TOOLS } from '../lib/site-tools';
 
@@ -225,7 +225,13 @@ const isActive = (section: string) => section === activeSection;
     <!-- Status strip (docs/DESIGN.md §6): the tax year and when the rules were last reviewed. -->
     <div class="border-b border-line bg-surface text-sm text-ink-2 sm:text-[15px]">
       <p class="container-page py-2.5">
-        <strong class="font-semibold text-ink">Tax year {SITE_TAX_YEAR}</strong>
+        {
+          PAYCHECK_TAX_YEAR > SITE_TAX_YEAR ? (
+            <strong class="font-semibold text-ink">{PAYCHECK_TAX_YEAR} paychecks · {SITE_TAX_YEAR} tax returns</strong>
+          ) : (
+            <strong class="font-semibold text-ink">Tax year {SITE_TAX_YEAR}</strong>
+          )
+        }
         <span aria-hidden="true"> · </span>{strip.federal}{' '}
         <time datetime={FEDERAL_INCOME_TAX_CHECKED}>{strip.federalDate}</time>
         <span aria-hidden="true"> · </span>

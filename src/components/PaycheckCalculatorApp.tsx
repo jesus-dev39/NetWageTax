@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { SOCIAL_SECURITY_WAGE_BASE_2026 } from '../lib/fica';
+import { SOCIAL_SECURITY_WAGE_BASE_BY_YEAR } from '../lib/fica';
 import {
   calculatePaycheck,
   hasErrors,
@@ -325,7 +325,8 @@ function WithholdingExplanation(props: {
 }) {
   const { gross, standardDeduction, taxable, marginalRate, federalTax, additionalMedicare, stateName, stateRate, stateIsNoTax, stateUsesBrackets, stateOwnStatusRules, stateDependentsNote, statePayroll, statePayrollNote, overtimePay } =
     props;
-  const capWeek = gross > SOCIAL_SECURITY_WAGE_BASE_2026 ? Math.ceil(SOCIAL_SECURITY_WAGE_BASE_2026 / (gross / 52)) : null;
+  const ssBase = SOCIAL_SECURITY_WAGE_BASE_BY_YEAR[PAYCHECK_TAX_YEAR];
+  const capWeek = gross > ssBase ? Math.ceil(ssBase / (gross / 52)) : null;
 
   const items: { title: string; body: ReactNode }[] = [
     {
@@ -344,8 +345,8 @@ function WithholdingExplanation(props: {
     {
       title: 'Social Security (6.2%)',
       body: capWeek
-        ? `Applies to the first ${formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026)} of wages. You reach that cap around week ${capWeek}, after which it stops.`
-        : `Applies to the first ${formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026)} of ${PAYCHECK_TAX_YEAR} wages.`,
+        ? `Applies to the first ${formatUSD(ssBase)} of wages. You reach that cap around week ${capWeek}, after which it stops.`
+        : `Applies to the first ${formatUSD(ssBase)} of ${PAYCHECK_TAX_YEAR} wages.`,
     },
     {
       title: 'Medicare (1.45%)',

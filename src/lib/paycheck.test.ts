@@ -13,16 +13,16 @@ const base: PaycheckInput = {
 };
 
 describe('calculatePaycheck', () => {
-  it('annualizes hourly pay and computes 2026 federal tax and FICA', () => {
+  it('annualizes hourly pay and computes 2027 federal tax and FICA', () => {
     const r = calculatePaycheck(base);
     expect(r.grossAnnual).toBe(52_000);
-    // Taxable 52,000 − 16,100 = 35,900 → 10% × 12,400 + 12% × 23,500.
-    expect(r.taxableIncome).toBe(35_900);
-    expect(r.federalTax).toBeCloseTo(4_060);
+    // 2027: taxable 52,000 − 16,600 = 35,400 → 10% × 12,800 + 12% × 22,600 = 1,280 + 2,712.
+    expect(r.taxableIncome).toBe(35_400);
+    expect(r.federalTax).toBeCloseTo(3_992);
     expect(r.marginalRate).toBe(0.12);
     expect(r.socialSecurity).toBeCloseTo(3_224);
     expect(r.medicare).toBeCloseTo(754);
-    expect(r.netAnnual).toBeCloseTo(52_000 - 4_060 - 3_224 - 754);
+    expect(r.netAnnual).toBeCloseTo(52_000 - 3_992 - 3_224 - 754);
     expect(r.netPerPeriod).toBeCloseTo(r.netAnnual / 26);
   });
 
@@ -40,9 +40,9 @@ describe('calculatePaycheck', () => {
     }
   });
 
-  it('caps Social Security at the 2026 wage base and adds Additional Medicare by filing status', () => {
+  it('caps Social Security at the 2027 wage base and adds Additional Medicare by filing status', () => {
     const single = calculatePaycheck({ ...base, mode: 'salary', annualSalary: 300_000 });
-    expect(single.socialSecurity).toBeCloseTo(184_500 * 0.062);
+    expect(single.socialSecurity).toBeCloseTo(192_300 * 0.062);
     expect(single.additionalMedicare).toBeCloseTo(100_000 * 0.009);
     expect(single.medicare).toBeCloseTo(300_000 * 0.0145 + 900);
 
@@ -71,7 +71,7 @@ describe('paycheck export summary', async () => {
   const s = buildPaycheckSummary(input, calculatePaycheck(input), new Date('2026-09-26T12:00:00'));
 
   it('labels itself an estimate and itemizes regular and overtime pay', () => {
-    expect(s.referenceId).toMatch(/^NWT-2026-[0-9A-Z]{6}$/);
+    expect(s.referenceId).toMatch(/^NWT-2027-[0-9A-Z]{6}$/);
     expect(s.rows.map((r) => r.label)).toEqual([
       'Regular pay',
       'Overtime pay (1.5×)',

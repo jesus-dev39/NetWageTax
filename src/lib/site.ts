@@ -20,8 +20,28 @@ export const GOOGLE_SITE_VERIFICATION = 'wsUBDuevEMNFehs9RrqctiaYyFcYrO5Z6jmswIb
 /** Google AdSense publisher ID, used by the account meta tag, the loader script, and AdSlot units. */
 export const ADSENSE_CLIENT = 'ca-pub-2086612186107816';
 
-/** Tax year the site's calculators and state pages describe (shown in the status strip). */
+/**
+ * Tax year of the tax-return tools and the state pages: the tips and overtime, senior, and car loan
+ * interest calculators estimate the 2026 return (filed January–April 2027), and the state pages describe
+ * each state's 2026 rules. Move to 2027 after the filing season (MAINTENANCE.md §3.2).
+ */
 export const SITE_TAX_YEAR = 2026;
+
+/**
+ * Tax year of the paycheck calculator and the home page estimate: paychecks paid in 2027 use the 2027
+ * federal brackets, standard deduction and Social Security wage base. State income tax and state payroll
+ * deductions still use each state's 2026 rules until the states publish 2027 figures (STATE_RULES_NOTE).
+ */
+export const PAYCHECK_TAX_YEAR = 2027 as const;
+
+/** Shown next to the state figures of the paycheck calculator while it is a year ahead of the state data. */
+export const STATE_RULES_NOTE =
+  PAYCHECK_TAX_YEAR > SITE_TAX_YEAR
+    ? `Uses ${SITE_TAX_YEAR} state rules until the state publishes ${PAYCHECK_TAX_YEAR} figures.`
+    : undefined;
+
+/** Line under the tax-return tools' headings while the paycheck calculator is a year ahead. */
+export const RETURN_YEAR_LABEL = `For your ${SITE_TAX_YEAR} tax return, filed in ${SITE_TAX_YEAR + 1}.`;
 
 /**
  * Shown in the assumptions of the senior and car loan interest calculators until the IRS publishes

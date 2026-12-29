@@ -28,7 +28,7 @@ if (!chrome) {
 // [nombre, ruta, cifra esperada, pasos]. Cada paso: ['val', selector, valor] escribe en un campo;
 // ['check', selector] marca una casilla o una opción si no lo está.
 const cases = [
-  ['1. Portada', '/', '$2,092.60', []],
+  ['1. Portada', '/', '$2,095.21', []],
   ['2. Propinas con Georgia', '/tools/obbba-tax-calculator/?state=GA', '$960', [
     ['val', '#magi', '52000'], ['val', '#tips-amount', '8000'], ['check', '#tips-occupation'], ['check', '#has-ssn']]],
   ['3. Mayores de 65', '/tools/senior-deduction-calculator/', '$1,320', [

@@ -8,11 +8,12 @@ import {
   MEDICARE_RATE,
   SOCIAL_SECURITY_RATE,
   SOCIAL_SECURITY_WAGE_BASE_2026,
+  SOCIAL_SECURITY_WAGE_BASE_2027,
 } from '../lib/fica';
-import { ADDITIONAL_STANDARD_DEDUCTION_AGED_2026, STANDARD_DEDUCTION_2026, TAX_BRACKETS_2026 } from '../lib/marginal-rate';
+import { ADDITIONAL_STANDARD_DEDUCTION_AGED_2026, STANDARD_DEDUCTION_2026, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2026 } from '../lib/marginal-rate';
 import { CAR_LOAN_PARAMS_BY_YEAR, PARAMS_BY_YEAR, SENIOR_PARAMS_BY_YEAR } from '../lib/obbba-params';
 import { OVERTIME_MULTIPLIER } from '../lib/paycheck';
-import { formatLongDate, SITE_TAX_YEAR } from '../lib/site';
+import { formatLongDate, PAYCHECK_TAX_YEAR, SITE_TAX_YEAR } from '../lib/site';
 import { FEDERAL_INCOME_TAX_CHECKED, federalFiguresLabel, nextFullStateReviewLabel } from '../lib/review-dates';
 import {
   BRACKET_ENGINE_STATES,
@@ -32,7 +33,12 @@ const carLoanStep = carLoan.phaseout.kind === 'step' ? carLoan.phaseout : null;
 const seniorRate = senior.phaseout.kind === 'rate' ? senior.phaseout.rate : 0;
 
 const summary: { label: string; value: string; note?: string }[] = [
-  { label: 'Tax year', value: String(SITE_TAX_YEAR) },
+  ...(PAYCHECK_TAX_YEAR > SITE_TAX_YEAR
+    ? [
+        { label: 'Paycheck calculator', value: `${PAYCHECK_TAX_YEAR} federal figures`, note: `State rules: ${SITE_TAX_YEAR} until each state publishes ${PAYCHECK_TAX_YEAR} figures.` },
+        { label: 'Tax return calculators', value: `${SITE_TAX_YEAR} returns`, note: `Tips and overtime, senior, and car loan interest deductions, for returns filed in ${SITE_TAX_YEAR + 1}.` },
+      ]
+    : [{ label: 'Tax year', value: String(SITE_TAX_YEAR) }]),
   { label: `${federalFiguresLabel()} checked`, value: formatLongDate(FEDERAL_INCOME_TAX_CHECKED) },
   {
     label: 'State rules',
@@ -79,12 +85,15 @@ const summary: { label: string; value: string; note?: string }[] = [
         <strong>Federal income tax.</strong> The {SITE_TAX_YEAR} brackets ({bracketRange}) and standard deduction
         ({formatUSD(STANDARD_DEDUCTION_2026.single)} single, {formatUSD(STANDARD_DEDUCTION_2026.mfj)} married filing
         jointly, {formatUSD(STANDARD_DEDUCTION_2026.hoh)} head of household) come from the IRS inflation adjustments
-        in Revenue Procedure 2025-32.
+        in Revenue Procedure 2025-32; the tax return calculators use them. The paycheck calculator uses the 2027
+        brackets and standard deduction ({formatUSD(STANDARD_DEDUCTION_2027.single)} single,{' '}
+        {formatUSD(STANDARD_DEDUCTION_2027.mfj)} married filing jointly, {formatUSD(STANDARD_DEDUCTION_2027.hoh)} head
+        of household) from Revenue Procedure 2026-35.
       </li>
       <li>
         <strong>Social Security and Medicare.</strong> Social Security is {pct(SOCIAL_SECURITY_RATE)} of wages up to
-        the {SITE_TAX_YEAR} wage base of {formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026)}, published by the Social
-        Security Administration. Medicare is {pct(MEDICARE_RATE)} of all wages, plus an additional{' '}
+        the wage base published by the Social Security Administration: {formatUSD(SOCIAL_SECURITY_WAGE_BASE_2027)} for
+        2027 paychecks ({formatUSD(SOCIAL_SECURITY_WAGE_BASE_2026)} in 2026). Medicare is {pct(MEDICARE_RATE)} of all wages, plus an additional{' '}
         {pct(ADDITIONAL_MEDICARE_RATE)} on wages above {formatUSD(ADDITIONAL_MEDICARE_THRESHOLD.single)}{' '}
         ({formatUSD(ADDITIONAL_MEDICARE_THRESHOLD.mfj)} married filing jointly).
       </li>
@@ -199,8 +208,11 @@ const summary: { label: string; value: string; note?: string }[] = [
       its law during the year. The strip at the top of every page shows when we last checked the federal figures, and each state page shows the date we last reviewed that state.
     </p>
     <p>
-      The calculators move to the next tax year in January. Until then, the figures already published for 2027 are in
-      our guide to the <a href="/guides/2027-tax-brackets/">2027 tax brackets and standard deduction</a>.
+      In January the paycheck calculator moves to the new year, because paychecks follow the current year's
+      withholding. The tax return calculators stay on the previous year until the filing season ends in April,
+      because the return you file in early {SITE_TAX_YEAR + 1} covers {SITE_TAX_YEAR}. State figures move to the new
+      year as each state publishes them. The federal figures for 2027 are also in our guide to the{' '}
+      <a href="/guides/2027-tax-brackets/">2027 tax brackets and standard deduction</a>.
     </p>
 
     <h2 id="report-an-error">Report an error</h2>

@@ -4,8 +4,9 @@
  * de la deducción OBBBA (SPEC.md §2.2 — TAX_BRACKETS_2026).
  *
  * Fuente: IRS Rev. Proc. 2025-32 (ajustes por inflación 2026).
- * Las constantes *_2027 (Rev. Proc. 2026-35) ya están añadidas, pero todavía no
- * se usan: el cálculo sigue en 2026 hasta el cambio de año de enero.
+ * Las constantes *_2027 (Rev. Proc. 2026-35) las usa la calculadora de nómina desde
+ * enero de 2027 (PAYCHECK_TAX_YEAR en site.ts). Las calculadoras de la declaración
+ * (propinas, horas extra, mayores de 65, coche) siguen en 2026 (SITE_TAX_YEAR).
  * Simplificación v1: se asume deducción estándar y MAGI ≈ AGI. La deducción
  * OBBBA reduce la base imponible (Schedule 1-A → Form 1040), no el AGI.
  */
@@ -41,7 +42,7 @@ export const STANDARD_DEDUCTION_2026: Record<FilingStatus, number> = {
 /**
  * Tramos federales 2027: IRS Rev. Proc. 2026-35, §3.01, Tables 1-4 (publicada
  * el 5 de noviembre de 2026: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf).
- * Not used yet: switch in January (SITE_TAX_YEAR → 2027, MAINTENANCE.md §3.1).
+ * Used by the paycheck calculator (PAYCHECK_TAX_YEAR = 2027).
  */
 export const TAX_BRACKETS_2027: Record<FilingStatus, Bracket[]> = {
   single: buildBrackets([12_800, 52_025, 109_125, 208_325, 264_550, 661_375]),
@@ -53,13 +54,26 @@ export const TAX_BRACKETS_2027: Record<FilingStatus, Bracket[]> = {
 /**
  * Deducción estándar 2027: IRS Rev. Proc. 2026-35, §3.15(1) (publicada el 5 de
  * noviembre de 2026: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf).
- * Not used yet: switch in January (SITE_TAX_YEAR → 2027, MAINTENANCE.md §3.1).
+ * Used by the paycheck calculator (PAYCHECK_TAX_YEAR = 2027).
  */
 export const STANDARD_DEDUCTION_2027: Record<FilingStatus, number> = {
   single: 16_600,
   hoh: 24_925,
   mfj: 33_200,
   mfs: 16_600,
+};
+
+/** Años con cifras federales cargadas. */
+export type FederalTaxYear = 2026 | 2027;
+
+export const TAX_BRACKETS_BY_YEAR: Record<FederalTaxYear, Record<FilingStatus, Bracket[]>> = {
+  2026: TAX_BRACKETS_2026,
+  2027: TAX_BRACKETS_2027,
+};
+
+export const STANDARD_DEDUCTION_BY_YEAR: Record<FederalTaxYear, Record<FilingStatus, number>> = {
+  2026: STANDARD_DEDUCTION_2026,
+  2027: STANDARD_DEDUCTION_2027,
 };
 
 /** Impuesto sobre una renta imponible con una tabla de tramos cualquiera (2026, 2027…). */
@@ -74,14 +88,14 @@ export function taxFromBrackets(taxableIncome: number, brackets: readonly Bracke
   return tax;
 }
 
-/** Impuesto federal sobre la renta (ordinaria) para una renta imponible dada. */
-export function computeFederalIncomeTax(taxableIncome: number, filingStatus: FilingStatus): number {
-  return taxFromBrackets(taxableIncome, TAX_BRACKETS_2026[filingStatus]);
+/** Impuesto federal sobre la renta (ordinaria) para una renta imponible dada. 2026 salvo que se pida otro año. */
+export function computeFederalIncomeTax(taxableIncome: number, filingStatus: FilingStatus, year: FederalTaxYear = 2026): number {
+  return taxFromBrackets(taxableIncome, TAX_BRACKETS_BY_YEAR[year][filingStatus]);
 }
 
-/** Tipo marginal aplicable a una renta imponible dada. */
-export function getMarginalRate(taxableIncome: number, filingStatus: FilingStatus): number {
-  const brackets = TAX_BRACKETS_2026[filingStatus];
+/** Tipo marginal aplicable a una renta imponible dada. 2026 salvo que se pida otro año. */
+export function getMarginalRate(taxableIncome: number, filingStatus: FilingStatus, year: FederalTaxYear = 2026): number {
+  const brackets = TAX_BRACKETS_BY_YEAR[year][filingStatus];
   return (brackets.find((b) => taxableIncome <= b.upTo) ?? brackets[brackets.length - 1]).rate;
 }
 
@@ -96,7 +110,7 @@ export const ADDITIONAL_STANDARD_DEDUCTION_AGED_2026 = { unmarried: 2_050, marri
  * 2026-35 §3.15(3) (publicada el 5 de noviembre de 2026:
  * https://www.irs.gov/pub/irs-drop/rp-26-35.pdf): $2,100 para quien no está casado
  * (ni es surviving spouse) y $1,700 por cónyuge casado.
- * Not used yet: switch in January (SITE_TAX_YEAR → 2027, MAINTENANCE.md §3.1).
+ * Not used yet: the deduction calculators stay on 2026 for the 2026 returns filed in 2027.
  */
 export const ADDITIONAL_STANDARD_DEDUCTION_AGED_2027 = { unmarried: 2_100, married: 1_700 } as const;
 

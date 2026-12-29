@@ -10,7 +10,7 @@ ORIGIN="${1:-https://netwagetax.com}"
 ORIGIN="${ORIGIN%/}"
 UA='Mozilla/5.0 (NetWageTax check-production)'
 ADS_TXT='google.com, pub-2086612186107816, DIRECT, f08c47fec0942fa0'
-HOME_REFERENCE='$2,092.60'
+HOME_REFERENCE='$2,095.21'
 
 FAILURES=()
 fail() { FAILURES+=("$1"); echo "  FALLO: $1"; }

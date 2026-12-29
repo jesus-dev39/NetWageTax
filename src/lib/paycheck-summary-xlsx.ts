@@ -6,10 +6,10 @@
 
 import { utils, write, type WorkBook } from 'xlsx';
 import { saveBlob } from './save-blob';
-import { PAYCHECK_DISCLAIMER, PAYCHECK_NOT_A_PAYSTUB, type PaycheckSummary } from './paycheck-summary';
+import { PAYCHECK_DISCLAIMER, PAYCHECK_NOT_A_PAYSTUB, PAYCHECK_TAX_YEAR, type PaycheckSummary } from './paycheck-summary';
 import { buildSheet, pctCell, usd, wide, type Cell } from './xlsx-sheet';
 
-export const PAYCHECK_XLSX_FILENAME = 'NetWageTax_2026_Paycheck_Estimate.xlsx';
+export const PAYCHECK_XLSX_FILENAME = `NetWageTax_${PAYCHECK_TAX_YEAR}_Paycheck_Estimate.xlsx`;
 
 const COLS = 4;
 

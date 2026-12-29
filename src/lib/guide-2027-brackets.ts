@@ -17,7 +17,7 @@ import {
   type Bracket,
 } from './marginal-rate';
 import { CAR_LOAN_PARAMS_BY_YEAR, PARAMS_BY_YEAR, SENIOR_PARAMS_BY_YEAR, type FilingStatus } from './obbba-params';
-import { SITE_TAX_YEAR } from './site';
+import { PAYCHECK_TAX_YEAR, SITE_TAX_YEAR } from './site';
 
 export const BRACKETS_2027_GUIDE_PATH = '/guides/2027-tax-brackets/';
 export const BRACKETS_2027_GUIDE_TITLE = '2027 Tax Brackets and Standard Deduction (IRS Rev. Proc. 2026-35)';
@@ -205,7 +205,7 @@ export const BRACKETS_2027_FAQS = [
     question: 'When do the 2027 tax brackets apply?',
     answer: [
       'They apply to income you earn from January 1 to December 31, 2027, which you report on the tax return you file in 2028 (normally due in April 2028).',
-      `The return you file in early 2027 covers 2026 income, so it still uses the 2026 brackets and standard deduction.${SITE_TAX_YEAR < 2027 ? ' That is also why this site keeps calculating 2026 until January.' : ''}`,
+      `The return you file in early 2027 covers 2026 income, so it still uses the 2026 brackets and standard deduction.${SITE_TAX_YEAR < 2027 ? (PAYCHECK_TAX_YEAR >= 2027 ? ' That is why our tax return calculators stay on 2026 until the filing season ends, while the paycheck calculator already uses 2027.' : ' That is also why this site keeps calculating 2026 until January.') : ''}`,
     ],
   },
   {
@@ -236,5 +236,8 @@ export const BRACKETS_2027_FAQS = [
   },
 ];
 
-/** Año que calculan las herramientas hoy (la guía lo dice para que nadie espere cifras de 2027). */
+/** Año que calculan las herramientas de la declaración hoy (la guía lo dice para que nadie espere cifras de 2027). */
 export const CALCULATORS_TAX_YEAR = SITE_TAX_YEAR;
+
+/** Año de la calculadora de nómina. */
+export { PAYCHECK_TAX_YEAR };
