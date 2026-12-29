@@ -11,6 +11,9 @@ export const CONTACT_RESPONSE_TIME = 'within 3 business days';
 /** Date the current Privacy Policy, Terms, and Disclaimer took effect. */
 export const LEGAL_EFFECTIVE_DATE = 'September 26, 2026';
 
+/** Last change to the Privacy Policy (section 5: no analytics, AdSense is the only third party). */
+export const PRIVACY_LAST_UPDATED = 'November 16, 2026';
+
 /** Google Search Console ownership verification (HTML tag method). */
 export const GOOGLE_SITE_VERIFICATION = 'wsUBDuevEMNFehs9RrqctiaYyFcYrO5Z6jmswIbCg_0';
 

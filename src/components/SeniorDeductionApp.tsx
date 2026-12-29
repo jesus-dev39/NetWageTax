@@ -26,7 +26,7 @@ const FILING_STATUSES: RadioOption<FilingStatus>[] = [
   { value: 'single', label: 'Single' },
   { value: 'hoh', label: 'Head of household' },
   { value: 'mfj', label: 'Married filing jointly' },
-  { value: 'mfs', label: 'Married filing separately', hint: 'Can’t claim this deduction: married couples must file jointly.', disabled: true },
+  { value: 'mfs', label: 'Married filing separately', hint: 'Married couples must file jointly to claim the deduction; married filing separately can’t claim it.', disabled: true },
 ];
 
 type YesNo = 'yes' | 'no';
@@ -110,7 +110,7 @@ export default function SeniorDeductionApp() {
       key: 'filing',
       label: 'Eligible filing status',
       status: isMfs ? 'fail' : 'pass',
-      detail: isMfs ? 'Married couples must file jointly to claim it.' : `${FILING_STATUSES.find((f) => f.value === filingStatus)!.label} can claim it.`,
+      detail: isMfs ? 'Married couples must file jointly to claim the deduction; married filing separately can’t claim it.' : `${FILING_STATUSES.find((f) => f.value === filingStatus)!.label} can claim it.`,
     },
     {
       key: 'magi',

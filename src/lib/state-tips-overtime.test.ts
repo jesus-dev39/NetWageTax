@@ -41,7 +41,7 @@ describe('state tips and overtime rules', () => {
       expect(r.detail.trim(), s.code).not.toBe('');
       expect(r.checked, s.code).toMatch(/^2026-\d{2}-\d{2}$/);
     }
-    expect(TIPS_OVERTIME_LAST_CHECKED).toBe('2026-10-29');
+    expect(TIPS_OVERTIME_LAST_CHECKED).toBe('2026-12-29');
   });
 
   it('matches the classification approved in October 2026', () => {

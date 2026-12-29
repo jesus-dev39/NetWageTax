@@ -4,6 +4,7 @@ import '../styles/global.css';
 import Logo from '../components/Logo';
 import { ADSENSE_CLIENT, GOOGLE_SITE_VERIFICATION, SITE_TAX_YEAR } from '../lib/site';
 import { FEDERAL_INCOME_TAX_CHECKED, statusStripText } from '../lib/review-dates';
+import { SITE_TOOLS } from '../lib/site-tools';
 
 interface Props {
   title: string;
@@ -40,16 +41,7 @@ const mobileLinks = [
 const footerGroups = [
   {
     heading: 'Tools',
-    links: [
-      { href: '/tools/paycheck-calculator/', label: 'Paycheck calculator' },
-      { href: '/tools/obbba-tax-calculator/', label: 'Tips and overtime calculator' },
-      { href: '/tools/senior-deduction-calculator/', label: 'Senior deduction calculator' },
-      { href: '/tools/car-loan-interest-deduction-calculator/', label: 'Car loan interest calculator' },
-      { href: '/state-taxes/', label: 'Income tax by state' },
-      { href: '/guides/which-states-tax-tips-and-overtime/', label: 'Tips and overtime by state' },
-      { href: '/guides/w2-box-12-guide/', label: 'W-2 Box 12 codes' },
-      { href: '/guides/2027-tax-brackets/', label: '2027 tax brackets' },
-    ],
+    links: SITE_TOOLS.map(({ href, label }) => ({ href, label })),
   },
   {
     heading: 'NetWageTax',

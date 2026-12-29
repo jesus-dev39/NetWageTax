@@ -34,9 +34,10 @@ describe('review dates in the data', () => {
     expect(nextFullStateReviewLabel()).toBe('January 2027');
   });
 
-  it('gives every state its own review date, in four groups', () => {
+  it('gives every state its own review date, in five groups', () => {
     const byDate = (d: string) => STATES.filter((s) => s.reviewed === d).map((s) => s.code).sort();
-    expect(byDate('2026-10-29')).toEqual(['AZ', 'CA', 'GA', 'MA', 'MD', 'NC', 'NY', 'OR', 'SC', 'WV']);
+    expect(byDate('2026-12-29')).toEqual(['CA']);
+    expect(byDate('2026-10-29')).toEqual(['AZ', 'GA', 'MA', 'MD', 'NC', 'NY', 'OR', 'SC', 'WV']);
     expect(byDate('2026-10-04')).toEqual(['AR', 'HI', 'IL', 'KY', 'LA', 'ME', 'MI', 'NE', 'OH', 'RI', 'UT', 'VA', 'VT', 'WI']);
     expect(STATE_DATA_INITIAL_REVIEW).toBe('2026-09-27');
     expect(byDate('2026-11-12')).toEqual(['AK', 'DC', 'FL', 'MO', 'MS', 'PA', 'SD', 'TN', 'TX', 'WA', 'WY']);
@@ -47,7 +48,7 @@ describe('review dates in the data', () => {
   it('takes the tips guide range from the rows', () => {
     const dates = Object.values(TIPS_OVERTIME_RULES).map((r) => r.checked).sort();
     expect([TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED]).toEqual([dates[0], dates.at(-1)]);
-    expect(formatDateRange(TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED)).toBe('October 4–29, 2026');
+    expect(formatDateRange(TIPS_OVERTIME_FIRST_CHECKED, TIPS_OVERTIME_LAST_CHECKED)).toBe('October 4 – December 29, 2026');
   });
 
   it('formats date ranges', () => {
@@ -97,7 +98,8 @@ describe('rendered pages', () => {
   });
 
   it('shows the date groups on the state pages: November 12, October 29, October 4, and the initial data', () => {
-    expect(formatLongDate(STATES_BY_CODE.CA.reviewed)).toBe('October 29, 2026');
+    expect(formatLongDate(STATES_BY_CODE.CA.reviewed)).toBe('December 29, 2026');
+    expect(formatLongDate(STATES_BY_CODE.NY.reviewed)).toBe('October 29, 2026');
     expect(formatLongDate(STATES_BY_CODE.IL.reviewed)).toBe('October 4, 2026');
     expect(formatLongDate(STATES_BY_CODE.TX.reviewed)).toBe('November 12, 2026');
     expect(formatLongDate(STATES_BY_CODE.NJ.reviewed)).toBe('September 27, 2026');
@@ -105,8 +107,8 @@ describe('rendered pages', () => {
 
   it('shows the checked range on the tips and overtime guide', async () => {
     const t = await render(TipsGuide, '/guides/which-states-tax-tips-and-overtime/');
-    expect(t).toContain('By NetWageTax. Rows checked October 4–29, 2026.');
-    expect(t).toContain('Rows checked October 4–29, 2026.');
+    expect(t).toContain('By NetWageTax. Rows checked October 4 – December 29, 2026.');
+    expect(t).toContain('Rows checked October 4 – December 29, 2026.');
     expect(t).not.toContain('Rules last checked');
   });
 });

@@ -180,7 +180,7 @@ export default function HomePaycheckEstimate() {
               ) : (
                 <Row color="bg-data-state" label="State income tax" value="Choose a state" muted />
               )}
-              <Row color="bg-data-net" label="Take-home" value={formatUSDCents(r.netPerPeriod)} strong />
+              <Row color="bg-data-net" label={state ? 'Take-home' : 'Take-home before state tax'} value={formatUSDCents(r.netPerPeriod)} strong />
             </dl>
             {stateWarning && (
               <p className="mt-3 border-l-4 border-warning bg-warning-tint px-3 py-2 text-sm font-semibold text-ink">{stateWarning}</p>

@@ -107,7 +107,7 @@ export function calculateSeniorDeduction(input: SeniorDeductionInput): SeniorDed
   };
 }
 
-export const SENIOR_MFS_NOTE = 'Married filing separately can’t claim the senior deduction: married couples must file jointly.';
+export const SENIOR_MFS_NOTE = 'Married couples must file jointly to claim the deduction; married filing separately can’t claim it.';
 
 /** Why nobody on the return qualifies, for the calculator and the exports; null when someone does. */
 export function seniorIneligibilityNote(result: SeniorDeductionResult): string | null {

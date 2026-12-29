@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
-import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, SITE_DOMAIN } from '../lib/site';
+import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, PRIVACY_LAST_UPDATED, SITE_DOMAIN } from '../lib/site';
 ---
 
 <BaseLayout
@@ -9,7 +9,7 @@ import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, SITE_DOMAIN } from '../lib/site';
   description="How NetWageTax handles information: calculations run in your browser and are never stored, plus our disclosures on log files, cookies, and third-party advertising."
 >
   <PageHeader title="Privacy Policy">
-    <p class="mt-4 text-[15px] text-ink-2">Effective and last updated: {LEGAL_EFFECTIVE_DATE}</p>
+    <p class="mt-4 text-[15px] text-ink-2">Effective: {LEGAL_EFFECTIVE_DATE}. Last updated: {PRIVACY_LAST_UPDATED}.</p>
   </PageHeader>
 
   <div class="container-page py-10">
@@ -113,12 +113,13 @@ import { CONTACT_EMAIL, LEGAL_EFFECTIVE_DATE, SITE_DOMAIN } from '../lib/site';
       cookies are placed.
     </p>
 
-    <h2 id="analytics">5. Analytics</h2>
+    <h2 id="analytics">5. Analytics and other third parties</h2>
     <p>
-      We may use privacy-respecting analytics services to understand, in aggregate, which pages are visited and how
-      visitors find the Site. Any such service receives only standard technical and usage information (similar to the
-      log data described above), never the values entered into our calculators. If we add an analytics provider that
-      uses cookies, we will update this policy to name it.
+      The Site doesn’t use any analytics service: no Google Analytics, no Vercel Analytics, and no other tool that
+      tracks which pages you visit. The only third-party code the Site loads is the Google AdSense script described in
+      Section 4. Our fonts are served from our own domain, and the Site doesn’t embed videos, social media buttons, or
+      other third-party content. Our hosting provider, Vercel, records the server logs described in Section 2. If we
+      ever add an analytics provider, we will update this policy to name it before it goes live.
     </p>
 
     <h2 id="use">6. How we use information</h2>
